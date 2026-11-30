@@ -121,10 +121,23 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .ck b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
 .ckl{font-size:10px;letter-spacing:.08em;color:var(--muted,#888)}
 .ckd{font-size:11px;color:var(--muted,#888)}
+.rfbtn{font-weight:600;padding:7px 14px;border-radius:10px;white-space:nowrap}
+.ttl .brand{font-size:22px}
+.tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px!important}
+.evp{position:relative;margin:0;padding:0;min-height:300px}
+.evp-in{position:absolute;inset:0;overflow:auto;padding:14px 16px}
+.ev{border-top:1px solid var(--line);padding:8px 0}
+.ev:first-child{border-top:0}
+.ev .et{font-size:14px;font-weight:600}
+.ev .em{font-size:12px;color:var(--muted,#888);margin-top:2px}
+.ev .ec{font-size:12px;margin-top:2px;font-weight:600}
+.ev.hi .et:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d85a30;margin-right:6px}
+@media(max-width:1200px){.tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.evp{grid-column:1/-1}.evp-in{position:static}}
+@media(max-width:900px){.tvgrid{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
-<header class="bar"><div class="bar-in"><div><div class="brand">GOLD <span>DESK</span></div><div class="btag">Daily briefing: data, Fed, yields, dollar, gold</div></div>
+<header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
 <nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#routine">Routine</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
@@ -138,6 +151,7 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 <div class="tvgrid">
 <div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
 <div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
+<aside class="card evp"><div class="evp-in"><b>Upcoming events</b><div class="note" style="margin:2px 0 8px">Perth and New York times</div><div id="evlist"></div></div></aside>
 </div>
 <details class="card" id="impwrap"><summary><b>Daily history for the charts below and for backtesting</b></summary>
 <p class="note">Option 1: export daily data and load it here. In TradingView (Premium) open the chart, use Export chart data, choose CSV. On Yahoo Finance open the symbol (XAUUSD=X, DX-Y.NYB), Historical Data, Download. The file needs a date column and a Close column. It stays in this browser only.</p>
@@ -701,6 +715,35 @@ try{setSave("Saved in this browser")}catch(e){}
     });
   }
   tickC();setInterval(tickC,1000);
+})();
+
+(function(){
+  var EVS=[
+   ["2026-11-30T20:30:00Z","COT report (delayed from Friday)","CFTC",0],
+   ["2026-12-01T15:00:00Z","JOLTS job openings","BLS",0],
+   ["2026-12-02T15:30:00Z","Weekly petroleum report","EIA",0],
+   ["2026-12-04T13:30:00Z","November jobs report","BLS",1],
+   ["2026-12-04T20:30:00Z","COT report","CFTC",0],
+   ["2026-12-09T19:00:00Z","FOMC decision and dot plot (press conference 30 min later)","Fed",1],
+   ["2026-12-10T13:30:00Z","November CPI","BLS",1],
+   ["2026-12-10T18:00:00Z","30-year bond reopening auction","Treasury",0],
+   ["2026-12-15T13:30:00Z","November PPI","BLS",0]
+  ];
+  function f(t,tz){return t.toLocaleString("en-GB",{timeZone:tz,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ ?([ap])m/i,function(m,a){return " "+a.toLowerCase()+"m"})}
+  function left(ms){var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;return d>0?d+"d "+h+"h":(h>0?h+"h "+m+"m":m+"m")}
+  function draw(){
+    var box=document.getElementById("evlist");if(!box)return;box.textContent="";var now=Date.now(),n=0;
+    EVS.forEach(function(e){var t=new Date(e[0]);var diff=t-now;if(diff<-3600000||n>=8)return;n++;
+      var d=document.createElement("div");d.className="ev"+(e[3]?" hi":"");
+      var a=document.createElement("div");a.className="et";a.textContent=e[1];
+      var b=document.createElement("div");b.className="em";b.textContent=e[2]+" | Perth "+f(t,"Australia/Perth");
+      var c=document.createElement("div");c.className="em";c.textContent="New York "+f(t,"America/New_York");
+      var k=document.createElement("div");k.className="ec";k.textContent=diff>0?"in "+left(diff):"happening now";
+      d.appendChild(a);d.appendChild(b);d.appendChild(c);d.appendChild(k);box.appendChild(d)});
+    if(!n)box.textContent="No events left in this list. Ask for the calendar to be refreshed."}
+  draw();setInterval(draw,30000);
+  var rb=document.getElementById("refreshbtn");
+  if(rb)rb.onclick=function(){rb.textContent="Refreshing...";var go=function(){location.reload()};try{fetch("data.js",{cache:"reload"}).then(go,go)}catch(e){go()}};
 })();
 </script>
 </body>
