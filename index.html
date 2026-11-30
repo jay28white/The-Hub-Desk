@@ -134,6 +134,16 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .ev.hi .et:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d85a30;margin-right:6px}
 @media(max-width:1200px){.tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.evp{grid-column:1/-1}.evp-in{position:static}}
 @media(max-width:900px){.tvgrid{grid-template-columns:1fr!important}}
+.hlb{border-left:5px solid var(--line);background:var(--graybg);border-radius:6px;padding:8px 12px;margin-top:8px;font-size:14px;line-height:1.45}
+.vblock{margin-bottom:14px}
+.vbanner{border-left:6px solid var(--line);background:var(--graybg);border-radius:8px;padding:10px 14px;margin:6px 0 10px}
+.vbanner .vt{font-size:18px;font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+.cmpb{border:1px solid var(--line);border-radius:10px;padding:4px 14px 10px}
+.cmpb.site{background:var(--graybg)}
+.cmpb p{white-space:pre-wrap;line-height:1.55;margin:4px 0}
+ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -352,12 +362,13 @@ function drawChart(host,cfg){
   var tip=h("div",{"class":"tip"});tip.style.display="none";wrapb.appendChild(tip);
   var legend=h("div",{"class":"leg"});card.appendChild(legend);
   cfg.series.forEach(function(sr){if(cfg.series.length>1||cfg.legend)legend.appendChild(h("span",{},[h("i",{style:"background:"+sr.color}),sr.name]))});
+  var hl=h("div",{"class":"hl"});card.appendChild(hl);
   var evl=h("ul",{"class":"evl"});card.appendChild(evl);
   var cur=cfg.range==null?90:cfg.range;
   if(cfg.ranges){var seg=h("div",{"class":"seg"});[["1M",30],["3M",90],["All",0]].forEach(function(o){var b=h("button",{text:o[0],"class":o[1]===cur?"on":""});b.onclick=function(){cur=o[1];[].forEach.call(seg.children,function(x){x.className=""});b.className="on";render()};seg.appendChild(b)});head.appendChild(seg)}
   var svg=null,W=640,H=380,L=52,R=16,T=16,B=26;
   function render(){
-    if(svg&&svg.parentNode)svg.parentNode.removeChild(svg);evl.textContent="";
+    if(svg&&svg.parentNode)svg.parentNode.removeChild(svg);evl.textContent="";hl.textContent="";
     svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});wrapb.insertBefore(svg,tip);
     var all=[];cfg.series.forEach(function(sr){sr.pts.forEach(function(p){all.push(p[0])})});
     if(!all.length){return}
@@ -387,6 +398,20 @@ function drawChart(host,cfg){
       if(x.sr.dots)pts.forEach(function(p){svg.appendChild(svgEl("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,fill:x.sr.color}))});
       var lp=pts[pts.length-1];svg.appendChild(svgEl("circle",{cx:X(lp[0]),cy:Y(lp[1]),r:4,fill:x.sr.color}));
       var lt=svgEl("text",{x:Math.min(X(lp[0]),W-R)-6,y:Y(lp[1])-9,"text-anchor":"end","font-size":12,"font-weight":600,fill:"currentColor"});lt.textContent=yf(lp[1]);svg.appendChild(lt)});
+    if(cfg.hilo&&vis[0].pts.length>=2){
+      var pp=vis[0].pts,hp=pp[0],lw=pp[0];
+      pp.forEach(function(p){if(p[1]>hp[1])hp=p;if(p[1]<lw[1])lw=p});
+      var cu=pp[pp.length-1],dn=hp[0]<lw[0];
+      var a=dn?hp:lw,b=dn?lw:hp,al=dn?"Previous high":"Previous low",bl=dn?"Current low":"Current high";
+      [[a,al,"#9a9a9a",dn?-7:15],[b,bl,dn?"#e0603a":"#1d9e75",dn?15:-7]].forEach(function(z){
+        svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(z[0][1]),y2:Y(z[0][1]),stroke:z[2],"stroke-width":1.5,"stroke-dasharray":"6 4"}));
+        svg.appendChild(svgEl("circle",{cx:X(z[0][0]),cy:Y(z[0][1]),r:5.5,fill:"var(--card)",stroke:z[2],"stroke-width":2.2}));
+        var tx=svgEl("text",{x:L+6,y:Y(z[0][1])+z[3],"font-size":12,"font-weight":700,fill:z[2]});tx.textContent=z[1]+" "+yf(z[0][1])+" ("+MON(z[0][0],true)+")";svg.appendChild(tx)});
+      var pc=function(x,y){return Math.abs((x-y)/y*100).toFixed(1)+"%"};
+      var txt=dn?("Downtrend in this window. Price fell "+pc(a[1],b[1]).replace(/^/,"")+" from the previous high of "+yf(a[1])+" ("+MON(a[0],true)+") to the current low of "+yf(b[1])+" ("+MON(b[0],true)+"). It now sits "+pc(cu[1],b[1])+" "+(cu[1]>=b[1]?"above":"below")+" that low and "+pc(cu[1],a[1])+" below the high."):
+        ("Uptrend in this window. Price rose "+pc(b[1],a[1])+" from the previous low of "+yf(a[1])+" ("+MON(a[0],true)+") to the current high of "+yf(b[1])+" ("+MON(b[0],true)+"). It now sits "+pc(cu[1],b[1])+" "+(cu[1]<=b[1]?"below":"above")+" that high and "+pc(cu[1],a[1])+" above the low.");
+      hl.appendChild(h("div",{"class":"hlb",style:"border-left-color:"+(dn?"#e0603a":"#1d9e75")},[h("b",{text:dn?"Downtrend":"Uptrend"}),h("span",{text:" "+txt.replace(/^(Downtrend|Uptrend) in this window\. /,"")}),h("div",{"class":"note",text:"Based on the points plotted in the range selected."})]));
+    }
     var cross=svgEl("line",{y1:T,y2:H-B,stroke:"currentColor","stroke-opacity":".5",visibility:"hidden"});svg.appendChild(cross);
     var dotsG=svgEl("g",{});svg.appendChild(dotsG);
     var ov=svgEl("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"});svg.appendChild(ov);
@@ -452,29 +477,54 @@ function renderMCharts(){
   var box=$("#mcharts");box.textContent="";
   function slot(){var d=h("div");box.appendChild(d);return d}
   var gx=IMP.xau.length>0,dx=IMP.dxy.length>0;
-  drawChart(slot(),{title:"Gold, XAUUSD spot",sub:gx?"XAUUSD daily close, from your imported file":"Levels reported in news on the dates shown, not daily closes. Import daily closes above for the full history.",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:!gx}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},ranges:gx,range:gx?180:0});
+  drawChart(slot(),{title:"Gold, XAUUSD spot",sub:gx?"XAUUSD daily close, from your imported file":"Levels reported in news on the dates shown, not daily closes. Import daily closes above for the full history.",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:!gx}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},ranges:true,range:gx?180:0,hilo:true,events:EVENTS});
   drawChart(slot(),{title:"Dollar performance",sub:dx?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:dx?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"Gold managed money net long, CFTC",sub:"Weekly positions of speculators in COMEX gold futures",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true});
 }
+
+var CHK={
+ bls:[["Inflation (CPI or core)",/cpi|core|inflation|prices/i,"Say what CPI or core inflation did and whether it is speeding up or slowing.",/CPI|core/],["Jobs (payrolls, unemployment or wages)",/payroll|unemployment|jobs|wage|earning|hiring/i,"Say what the jobs report showed for hiring, unemployment or pay.",/payroll|jobs/i],["Versus forecast (the surprise)",/forecast|consensus|expect|surprise|hotter|cooler|hot\b|cool\b|beat|missed/i,"Markets react to the surprise against the forecast, not the number alone. Say whether it was hotter or cooler than expected.",null],["The Fed and rates",/fed|hike|rate/i,"Link the data to what the Fed might do next.",/Fed|hike/],["Gold, dollar or yields",/gold|dollar|yield/i,"Finish the chain: what this means for yields, the dollar and then gold.",null]],
+ eia:[["Inventories (draw or build)",/inventor|draw|build|stocks?\b/i,"Say whether crude and fuel stocks drew down or built up.",/stocks|draw/i],["Oil price direction",/oil|crude|brent|wti|price/i,"Say which way oil prices are heading.",/Brent|oil/i],["Inflation link",/inflation|cpi|prices|energy/i,"Oil reaches gold through inflation: higher energy prices feed broad inflation.",/inflation|prices/i],["The Fed, rates or yields",/fed|hike|rate|yield|dollar/i,"Finish the chain: inflation worries push the Fed, yields and the dollar, which then hit gold.",/Fed/]],
+ fed:[["The vote or dissent",/vote|dissent|10-2|12-0|unanim|split/i,"Say how the committee voted and who disagreed.",/vote|dissent/i],["The rate level or the hike",/hike|3\.75|4\.00|4%|rate/i,"State the current rate range and whether the Fed hiked or held.",/hike|3\.75/i],["Minutes or the room discussion",/minute|discussion|participants|committee|room/i,"Say what the minutes reveal about how the room is leaning.",/Minutes/],["Tone (hawkish or dovish)",/hawk|dove|dovish|tone|price stability/i,"Call the tone: hawkish means more hikes, dovish means cuts or pause.",/Warsh|stressed/i],["December meeting or the dot plot",/dec|december|dot|projection/i,"Say what is expected at the December meeting and why the dot plot matters.",/9 Dec|December|dot plot/i]],
+ tsy:[["10-year yield level or move",/10[- ]?y|10[- ]?year|yield/i,"Give the 10-year yield level and whether it rose or fell.",/10-year yield/],["Real yield",/real/i,"Mention the real yield (the 10-year yield after inflation), gold's main rival return.",/real yield/],["Direction over recent weeks",/up|down|rose|fell|higher|lower|rise|drop|peak|eased/i,"Say what yields did over the last few weeks, not just today.",/peak/i],["Auctions or demand",/auction|bid|tail|demand/i,"Mention Treasury auctions: a weak auction can push yields up quickly.",/Auctions/],["The link to gold",/gold/i,"Say what it means for gold: higher real yields are a headwind.",/gold/i]],
+ cftc:[["Managed money (speculators)",/managed|speculat|hedge|money|funds?\b/i,"Name who you are tracking: managed money, the speculators.",/managed money/i],["Net long or short",/net|long|short/i,"Say whether they are net long or net short, and roughly how many contracts.",/net long/i],["Change versus last week",/up|down|rose|fell|increase|decrease|higher|lower|change|flat|unchanged/i,"Say whether positions grew, shrank or stayed flat since the previous report.",/roughly flat|down/i],["Crowded or not",/crowd|extreme|balanced|stretched|washed|solidly/i,"Judge whether positioning is crowded or washed out, since extremes raise reversal risk.",/Positioning|extreme/i]],
+ wrap:[["Data or inflation",/data|inflation|cpi|jobs|payroll/i,"Start with the data and inflation that set the tone.",/inflation|real yields|November so far/i],["The Fed",/fed|hike|fomc/i,"Say what the Fed is expected to do.",/Fed/],["Yields",/yield/i,"Say what yields, especially real yields, did.",/yield/i],["The dollar",/dollar|dxy/i,"Say what the dollar did and why.",/dollar|Dollar/],["Gold",/gold/i,"Say where gold stands and what it is reacting to.",/gold/i],["A call or what would change your mind",/would|if |unless|expect|predict|call|change my mind/i,"Finish with your call and what would change your mind.",/Biggest tests|tests ahead/]]
+};
+function siteParagraph(S){var o=S.out;return (o.head+" "+o.points.join(" ")).replace(/\s+/g," ").trim()}
+function judge(S,ss){var ks=CHK[S.id]||[],miss=[],hit=0;ks.forEach(function(k){if(k[1].test(ss.text||""))hit++;else miss.push(k)});var r=ks.length?hit/ks.length:1;return {v:r>=.75?3:(r>=.5?2:1),hit:hit,total:ks.length,miss:miss}}
+var VERD={1:["Read again","#e0603a","Your take covers too little of what matters in this section. Reread the sources, then rewrite your take."],2:["Good, but missing a few key points","#d49a2a","You have the main idea. The points below are what you left out."],3:["Great spotting and understanding","#1d9e75","You picked up the key points. Compare your wording with the summary and move on."]};
+function verdictBlock(S,ss){
+  var j=judge(S,ss),V=VERD[j.v],wrap=h("div",{"class":"vblock"});ss.verdict=j.v;
+  wrap.appendChild(h("div",{"class":"vbanner",style:"border-left-color:"+V[1]},[h("div",{"class":"vt",text:"Outcome "+j.v+" of 3: "+V[0]}),h("div",{"class":"note",text:V[2]+" ("+j.hit+" of "+j.total+" key points found.)"})]));
+  var cmp=h("div",{"class":"cmp"});
+  cmp.appendChild(h("div",{"class":"cmpb"},[h("h3",{text:"Your take"}),h("p",{text:ss.text||""})]));
+  cmp.appendChild(h("div",{"class":"cmpb site"},[h("h3",{text:"The site's summary"}),h("p",{text:siteParagraph(S)})]));
+  wrap.appendChild(cmp);
+  if(j.v===2||j.v===1){
+    wrap.appendChild(h("h3",{text:j.v===2?"What you left out":"Key points to look for when you read again"}));
+    var ul=h("ul",{"class":"miss"});
+    j.miss.forEach(function(k){var pt=null;if(k[3]){for(var i=0;i<S.out.points.length;i++){if(k[3].test(S.out.points[i])){pt=S.out.points[i];break}}}
+      var li=h("li",{},[h("b",{text:k[0]+": "}),k[2]]);if(pt)li.appendChild(h("div",{"class":"note",text:"From the summary: "+pt}));ul.appendChild(li)});
+    wrap.appendChild(ul);
+  }
+  var rb=h("button",{text:j.v===3?"Edit my take":"Reread and resubmit my take"});
+  rb.onclick=function(){ss.revealed=false;ss.tries=(ss.tries||0)+1;save();render(S.id)};
+  wrap.appendChild(h("div",{"class":"row",style:"margin-top:8px"},[rb,h("span",{"class":"note",text:"This compares the topics in your take with the site's summary. It checks coverage, not whether your view is right."})]));
+  return wrap}
 function revealPanel(S,ss){
   var o=S.out,box=h("div",{"class":"rleft"});
-  box.appendChild(h("h3",{"class":"head",text:"Outcome: "+o.head}));
   if(!S.wrap&&S.fields){box.appendChild(h("p",{"class":"note",text:"Your numbers: "+S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+" "+(ss.k[f.id]||"-")}).join("; ")+". Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
   if(S.wrap){var c={bear:0,neutral:0,bull:0};SESSIONS.forEach(function(X){if(!X.wrap){var v=sess(X.id).sig;if(v)c[v]++}});var sc=c.bull-c.bear;var lean=sc<=-2?"leans bearish for gold":(sc>=2?"leans bullish for gold":"is mixed");
     box.appendChild(h("div",{"class":"banner",style:"background:var(--purplebg);color:var(--purple)",text:"Your five readings: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish. Your composite "+lean+". This tallies your own judgement, it is not a forecast. Compare it with what the market does."}))}
-  var ul=h("ul",{"class":"q"});o.points.forEach(function(p){ul.appendChild(h("li",{text:p}))});box.appendChild(ul);
   box.appendChild(h("h3",{text:"How it usually moves the dollar and gold"}));
   var t=h("table");o.table.forEach(function(r,ri){var tr=h("tr");r.forEach(function(c){tr.appendChild(h(ri===0?"th":"td",{text:c}))});t.appendChild(tr)});
   box.appendChild(h("div",{"class":"tbl"},[t]));
-  box.appendChild(h("h3",{text:"What your summary covered"}));
-  var cov=h("div",{"class":"cov"});var hits=0;
-  o.keys.forEach(function(k){var hit=k[1].test(ss.text);if(hit)hits++;cov.appendChild(h("span",{"class":hit?"hit":"miss",text:(hit?"mentioned: ":"not mentioned: ")+k[0]}))});
-  box.appendChild(cov);
-  box.appendChild(h("p",{"class":"note",text:"This is a simple word check, not a grade. If something is marked missing, reread that part and add a line in your journal."}));
+
   var fbOut=h("div");box.appendChild(fbOut);
   if(ss.feedback){fbOut.appendChild(h("div",{"class":"fb",text:ss.feedback}))}
-  var outer=h("div",{"class":"reveal rsplit"});var right=h("div",{"class":"rright"});sideCharts(S,right);outer.appendChild(box);outer.appendChild(right);
+  var outer=h("div",{"class":"reveal"});outer.appendChild(verdictBlock(S,ss));
+  var sp=h("div",{"class":"rsplit"});var right=h("div",{"class":"rright"});sideCharts(S,right);sp.appendChild(box);sp.appendChild(right);outer.appendChild(sp);
   return outer;
 }
 
@@ -534,10 +584,10 @@ function buildSession(S,i){
     card.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
     var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});card.appendChild(ul);
   }
-  card.appendChild(h("div",{"class":"step",text:"STEP 2: WRITE YOUR SUMMARY ("+minw+"+ words, about 3 minutes)"}));
-  var ta=h("textarea",{placeholder:"In your own words: what did you read, what stood out, and what does it mean for the dollar and gold?"});ta.value=ss.text||"";ta.disabled=disabled;
+  card.appendChild(h("div",{"class":"step",text:"STEP 2: YOUR TAKE ON THIS READING ("+minw+"+ words, about 3 minutes)"}));
+  var ta=h("textarea",{placeholder:"My take: what did I read, what stood out, and what does it mean for the dollar and gold? Write it in your own words."});ta.value=ss.text||"";ta.disabled=disabled;
   var meter=h("div",{"class":"meter"});var mw=h("span"),mh=h("span");meter.appendChild(mw);meter.appendChild(mh);
-  var btn=h("button",{"class":"pri",text:"Save summary and reveal outcome"});
+  var btn=h("button",{"class":"pri",text:"Submit my take"});
   function ready(){
     var okW=words(ta.value)>=minw, okR;
     if(S.wrap){okR=!!(ss.f.dxy&&ss.f.real&&ss.f.gold&&ss.f.pd&&ss.f.pg)}else{okR=!!ss.sig&&S.fields.every(function(f){return ss.k[f.id]})}
