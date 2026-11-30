@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold and the Dollar: Daily Reading Hub</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#1f1e1b;--mute:#6b6962;--line:#e3e0d8;--teal:#0f6e56;--tealbg:#e1f5ee;--purple:#534ab7;--purplebg:#eeedfe;--amber:#854f0b;--amberbg:#faeeda;--gray:#444441;--graybg:#f1efe8;--red:#a32d2d;--redbg:#fcebeb;--link:#185fa5;--btn:#1f1e1b;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1b19;--card:#262522;--ink:#ecebe6;--mute:#a3a198;--line:#3a3935;--teal:#9fe1cb;--tealbg:#04342c;--purple:#cecbf6;--purplebg:#26215c;--amber:#fac775;--amberbg:#412402;--gray:#d3d1c7;--graybg:#2c2c2a;--red:#f09595;--redbg:#501313;--link:#85b7eb;--btn:#ecebe6;--btnink:#1c1b19}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}
+h2{font-size:18px;font-weight:600;margin:32px 0 10px}
+h3{font-size:15px;font-weight:600;margin:14px 0 4px}
+p{margin:0 0 10px}
+.sub,.note{color:var(--mute)}
+.note{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chip{background:var(--graybg);color:var(--gray);border-radius:999px;padding:3px 12px;font-size:13px}
+.banner{background:var(--amberbg);color:var(--amber);border-radius:10px;padding:10px 14px;font-size:14px;margin:8px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.sess{border-left:5px solid var(--line)}
+.sess.ready{border-left-color:var(--purple)}
+.sess.done{border-left-color:var(--teal)}
+.sess.locked{opacity:.55}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--graybg);color:var(--gray)}
+.badge.ready{background:var(--purplebg);color:var(--purple)}
+.badge.done{background:var(--tealbg);color:var(--teal)}
+.step{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 4px;text-transform:none}
+.links a{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);color:var(--link);text-decoration:none;font-size:14px}
+.links a:first-child{border-top:0}
+.links a:hover .t{text-decoration:underline}
+.links .tick{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;flex:none;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--btnink)}
+.links a.opened .tick{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.links small{display:block;color:var(--mute);font-size:12px}
+ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
+ul.q li{margin:2px 0}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:130px;resize:vertical}
+textarea:disabled,input:disabled,select:disabled{opacity:.6}
+.meter{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 0 8px}
+.meter .ok{color:var(--teal)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.reveal{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.reveal h3.head{font-size:16px;margin-top:0}
+.mine{background:var(--graybg);border-radius:8px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.tbl{overflow-x:auto}
+.cov{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cov span{font-size:13px;border-radius:6px;padding:2px 9px}
+.cov .hit{background:var(--tealbg);color:var(--teal)}
+.cov .miss{background:var(--redbg);color:var(--red)}
+.fb{white-space:pre-wrap;background:var(--purplebg);color:var(--purple);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:8px}
+.grid3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label.l{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+svg{display:block;width:100%;height:auto}
+.chartbox{margin:10px 0}
+.cap{font-size:12px;color:var(--mute)}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-size:14px}
+.flow text{font:13px system-ui,sans-serif}
+.flow g.n{cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.arrow{text-align:center;color:var(--mute);font-size:13px;padding:6px 0}.arrow b{display:block;font-size:20px;line-height:1;font-weight:400}
+.mrow{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mcard{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:10px 14px}
+.mcard.purple{border-left-color:var(--purple)}.mcard.amber{border-left-color:#ba7517}
+.mcard .latest{font-size:13px;margin:4px 0 6px;color:var(--mute)}
+.up{color:var(--teal)}.dn{color:var(--red)}
+.src{font-size:13px;color:var(--mute)}
+.src a,a.inl{color:var(--link)}
+
+.wrap{max-width:1120px}
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.02em;font-size:17px}.brand span{color:#ba7517}
+.btag{font-size:12px;color:var(--mute)}
+.bar nav{display:flex;gap:2px;flex-wrap:wrap}
+.bar nav a{font-size:13px;color:var(--ink);text-decoration:none;padding:5px 10px;border-radius:999px}
+.bar nav a:hover{background:var(--graybg)}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin:6px 0 4px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .kl{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.kpi .kv{font-size:24px;font-weight:600;line-height:1.25;margin:2px 0}
+.kpi .kd{font-size:12.5px;color:var(--mute)}
+.kpi svg{height:30px;margin-top:6px}
+.cgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.chartcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.ch-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ch-b{position:relative;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:3px 10px;font-size:12px;background:transparent}
+.seg button.on{background:var(--btn);color:var(--btnink)}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;white-space:nowrap;z-index:5}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.evl{list-style:none;margin:6px 0 0;padding:0;font-size:12px;color:var(--mute)}
+.evl b{display:inline-block;width:16px;height:16px;line-height:16px;border-radius:50%;background:var(--graybg);color:var(--ink);text-align:center;margin-right:6px;font-size:11px}
+.rsplit{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.rsplit{grid-template-columns:1fr}}
+.rright .chartcard{margin-bottom:10px}
+.emptych{color:var(--mute);font-size:13px;padding:18px 6px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in"><div><div class="brand">GOLD <span>DESK</span></div><div class="btag">Daily briefing: data, Fed, yields, dollar, gold</div></div>
+<nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#routine">Routine</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
+<div class="wrap">
+<p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
+<div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
+<div class="row" style="margin:0 0 6px"><button id="clk">Start the clock</button><span class="chip" id="c-clock"></span></div>
+<div id="stale"></div>
+<div id="yday"></div>
+<div class="kpis" id="kpis"></div>
+<h2 id="live">Live gold and dollar</h2>
+<div class="cgrid">
+<div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="height:420px;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
+<div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="height:420px;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
+</div>
+<details class="card" id="impwrap"><summary><b>Daily history for the charts below and for backtesting</b></summary>
+<p class="note">Option 1: export daily data and load it here. In TradingView (Premium) open the chart, use Export chart data, choose CSV. On Yahoo Finance open the symbol (XAUUSD=X, DX-Y.NYB), Historical Data, Download. The file needs a date column and a Close column. It stays in this browser only.</p>
+<div class="row"><label>Gold CSV <input type="file" id="f-xau" accept=".csv,text/csv"></label><label>Dollar (DXY) CSV <input type="file" id="f-dxy" accept=".csv,text/csv"></label><button id="imp-clear">Clear imported</button></div>
+<p class="note">Option 2: load straight from Yahoo Finance. Yahoo blocks direct browser requests, so this needs a free relay (a Cloudflare Worker, code in worker.js). Paste its address, then press Load.</p>
+<div class="row"><input type="text" id="pxy" placeholder="https://your-relay.workers.dev/" style="min-width:260px"><button id="yload">Load from Yahoo</button><span class="chip" id="impmsg"></span></div>
+</details>
+<h2 id="charts">Market charts</h2>
+<div class="cgrid" id="mcharts"></div>
+<h2>Today versus the previous reading</h2>
+<div class="card tbl" id="board"></div>
+
+<svg class="flow" id="flow" viewBox="0 0 680 230" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
+<p class="note" style="text-align:center;margin-top:0">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p>
+
+<h2 id="routine">The routine</h2>
+<details open class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
+<div id="sessions"></div>
+
+<h2 id="calendar">Calendar: this week and next</h2>
+<div class="card tbl"><table>
+<tr><th>Date (Perth)</th><th>Event</th></tr>
+<tr><td>Tue 1 Dec, 4:30 am</td><td>COT report (delayed from Friday), CFTC</td></tr>
+<tr><td>Tue 1 Dec, 11:00 pm</td><td>JOLTS job openings, BLS</td></tr>
+<tr><td>Wed 2 Dec, 11:30 pm</td><td>Weekly petroleum report, EIA</td></tr>
+<tr><td><b>Fri 4 Dec, 9:30 pm</b></td><td><b>November jobs report, BLS</b></td></tr>
+<tr><td>Sat 5 Dec, 4:30 am</td><td>COT report, CFTC</td></tr>
+<tr><td><b>Thu 10 Dec, 3:00 am</b></td><td><b>FOMC decision and dot plot</b> (press conference 3:30 am), Fed</td></tr>
+<tr><td><b>Thu 10 Dec, 9:30 pm</b></td><td><b>November CPI, BLS</b></td></tr>
+<tr><td>Fri 11 Dec, 2:00 am</td><td>30-year bond reopening auction, Treasury</td></tr>
+<tr><td>Tue 15 Dec, 9:30 pm</td><td>November PPI, BLS</td></tr>
+</table></div>
+
+<h2 id="archive">Archive for backtesting (kept 6 months)</h2>
+<div class="card" id="arch"></div>
+<h2 id="journal">Your journal</h2>
+<div class="card">
+  <p class="note">Every day you complete is saved here. On this device it is always kept; if you are signed in it is also synced to your account.</p>
+  <div id="hist"></div><textarea id="csvout" readonly style="display:none;margin-top:8px;min-height:90px"></textarea>
+  <div class="row"><button id="copy">Copy today's journal as text</button><span class="note" id="copymsg"></span></div>
+</div>
+<p class="src">Not financial advice. Outcomes reflect the scan stamped above; if a release is newer than the scan, trust the release. The five sites publish results, not forecasts or gold prices, so look up forecasts and live prices on a calendar and charting site.</p>
+</div>
+
+<script src="data.js"></script>
+<script>
+var MINW = 40, WRAPW = 60;
+var SNAP = {
+  scanned: "Mon 30 Nov 2026, 12:50 pm Perth",
+  scannedISO: "2026-11-30T04:50:00Z",
+  regime: "Regime: Fed hiking cycle, 3.75% to 4.00%",
+  dates: ["11/02","11/03","11/04","11/05","11/06","11/09","11/10","11/12","11/13","11/16","11/17","11/18","11/19","11/20","11/23","11/24","11/25","11/27"],
+  y10: [4.91,4.95,4.90,4.84,4.86,4.88,4.98,5.10,5.15,5.12,5.10,5.07,5.04,4.92,4.92,4.91,4.85,4.94],
+  real10: [2.62,2.65,2.64,2.60,2.63,2.66,2.78,2.86,2.91,2.92,2.89,2.88,2.88,2.77,2.79,2.79,2.73,2.79]
+};
+var SESSIONS = [
+ { id:"bls", n:1, title:"BLS: jobs and inflation", box:"1 BLS",
+   links:[["December release calendar","https://www.bls.gov/schedule/2026/12_sched.htm","Dates and times"],["Employment Situation (jobs report)","https://www.bls.gov/news.release/empsit.nr0.htm","Payrolls, unemployment, wages"],["Consumer Price Index","https://www.bls.gov/news.release/cpi.nr0.htm","Read core first"],["Producer Price Index","https://www.bls.gov/news.release/ppi.nr0.htm","Pipeline inflation"],["Job openings (JOLTS)","https://www.bls.gov/news.release/jolts.nr0.htm","Labour demand"]],
+   prompts:["Which release came out most recently and what was its headline number?","Is core inflation rising or falling month to month?","What happened to payrolls, unemployment and wages?","Was it hotter or cooler than forecast? (Look up the consensus on an economic calendar.)","What does this suggest the Fed will do next?"],
+   out:{ head:"Inflation is running hot and hiring is solid, so the data argues for the Fed to keep hiking.",
+     points:["October CPI rose 0.4% on the month (September was +0.6%); core rose 0.3%. BLS could not publish 12-month changes because October 2025 data was not collected during a funding lapse, so lean on the monthly numbers.","October jobs report: payrolls +165,000, unemployment 4.1%, average hourly earnings +$0.14 (preliminary).","October PPI +0.3% (goods +0.5%, services +0.2%); import prices +1.1%.","Context: September PCE inflation was 3.6% headline and 3.1% core, well above the Fed's 2% target.","Next: JOLTS Tue 1 Dec, jobs report Fri 4 Dec (9:30 pm Perth), CPI Thu 10 Dec (9:30 pm Perth)."],
+     table:[["Data versus forecast","Dollar","Yields","Gold"],["Hotter than forecast","Up","Up","Down"],["Cooler than forecast","Down","Down","Up"],["In line","Little change","Little change","Follows the trend"]],
+     keys:[["core inflation",/core/i],["versus forecast",/forecast|expect|consensus|surprise|beat|miss/i],["jobs and wages",/payroll|jobs|wage|earning|unemployment/i],["link to the Fed",/fed|hike|rate/i],["gold, dollar or yields",/gold|dollar|yield/i]] } },
+ { id:"eia", n:2, title:"EIA: oil inventories", box:"2 EIA",
+   links:[["Weekly Petroleum Status Report","https://www.eia.gov/petroleum/supply/weekly/","Wednesdays 10:30 am ET (11:30 pm Perth)"],["Release schedule","https://www.eia.gov/petroleum/supply/weekly/schedule.php","Check for holiday shifts"]],
+   prompts:["Did crude inventories rise or fall, and by how much versus expectations?","Which way is oil heading and why?","How could oil prices change inflation expectations and Fed thinking?"],
+   out:{ head:"Oil reaches gold through inflation and the Fed, not directly.",
+     points:["The report shows weekly crude, gasoline and distillate stocks. A bigger-than-expected draw tends to lift oil; a build tends to lower it.","Why it matters now: Fed Chair Warsh said in October that energy and related prices had risen again, and that the Fed's job is to stop that spreading into broad inflation.","Brent was edging higher in mid-November while the dollar and yields rose. US-Iran negotiations are a swing factor either way.","I could not capture this week's inventory figures from the EIA page, so your reading is the fresh information here. Next report: Wed 2 Dec."],
+     table:[["Oil move","Inflation fears","Hike bets","Gold (typical)"],["Oil up sharply","Up","Up","Pressured"],["Oil down sharply","Down","Down","Supported"]],
+     keys:[["inventories (draw or build)",/inventor|draw|build|stock/i],["oil price direction",/oil|crude|brent|wti|price/i],["inflation link",/inflation|cpi|prices/i],["Fed or rates link",/fed|hike|rate|yield/i]] } },
+ { id:"fed", n:3, title:"Federal Reserve: the decision and the room", box:"3 Fed",
+   links:[["FOMC calendar, statements, minutes","https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm","Next meeting 8-9 Dec, with projections"],["October minutes (released 18 Nov)","https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm","The room discussion"],["Press releases","https://www.federalreserve.gov/newsevents/pressreleases.htm","Statements appear here first"],["Speeches and testimony","https://www.federalreserve.gov/newsevents/speeches-testimony.htm","Officials signal their views"],["Beige Book","https://www.federalreserve.gov/monetarypolicy/beige-book-default.htm","Latest 25 Nov"],["H.15 interest rates","https://www.federalreserve.gov/releases/h15/","Daily rates"]],
+   prompts:["What did the Fed last decide, and was the vote unanimous?","Who dissented, and which way?","What do the minutes say about how the room split?","Do recent speeches or the Beige Book sound hawkish or dovish?","What is the market expecting on 9 Dec?"],
+   out:{ head:"The committee is leaning toward more hikes, and December is the live meeting.",
+     points:["16 Sept: hiked 25bp, a 12-0 vote. 28 Oct: held at 3.75% to 4.00% by 10-2, with Governors Cook and Hammack dissenting in favour of a hike.","Minutes (released 18 Nov): most participants supported no hike in October; a couple said a December move bigger than 25bp might be warranted if inflation data came in unfavourable.","Chair Warsh stressed price stability and said energy and related prices had risen again. He also said one 2027 meeting will be a strategy meeting without a rate vote.","Markets price a 25bp hike on 9 Dec (Thu 10 Dec 3:00 am Perth), which also brings new projections (the dot plot). Gold may react more to the signals for 2027 than to the hike itself."],
+     table:[["9 Dec outcome","Dollar","10-yr yield","Gold (typical)"],["Hike, plus more hikes signalled","Up","Up","Down"],["Hike, plus 'we may be done'","Down","Down","Up"],["Hold (surprise)","Down sharply","Down","Up sharply"],["Bigger hike (surprise)","Up sharply","Up","Down sharply"]],
+     keys:[["the vote split or dissent",/vote|dissent|10-2|unanim/i],["rate level or hike",/hike|3\.75|4\.00|4%|rate/i],["minutes or the room discussion",/minute|discussion|participants|committee|room/i],["tone (hawkish or dovish)",/hawk|dove|dovish|hawkish|tone/i],["December meeting",/dec|9 dec|december|dot/i]] } },
+ { id:"tsy", n:4, title:"Treasury: yields and auctions", box:"4 Treasury",
+   links:[["Daily Treasury yield curve (10 Yr column)","https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve","Current month, after the US close"],["Daily real yield curve (10 YR column)","https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve","Best single number for gold"],["Upcoming auctions (TreasuryDirect)","https://www.treasurydirect.gov/auctions/upcoming/","Next: 30-year bond 10 Dec"],["Auction results","https://www.treasurydirect.gov/auctions/announcements-data-results/","Demand: bid-to-cover, tail"],["Q4 auction schedule (PDF)","https://home.treasury.gov/system/files/221/TentativeAuctionScheduleQ42026.pdf",""]],
+   prompts:["Write down the latest 10-year yield and 10-year real yield. Up or down versus yesterday and versus a week ago?","Which moved more, nominal or real?","Is any auction coming, and how did demand look at the last one?","What does this mean for gold's appeal versus bonds that pay interest?"],
+   out:{ head:"Yields jumped mid-month, eased back, and real yields stay high, which is a headwind for gold.", chart:true,
+     points:["10-year yield: 4.91% on 2 Nov, a low of 4.84% on 5 Nov after the midterms, a peak of 5.15% on 13 Nov, then 4.94% on 27 Nov.","10-year real yield: from 2.62% (2 Nov) to a peak of 2.92% (16 Nov), then 2.79% on 27 Nov. Over the same stretch gold fell from above $4,100 to under $3,900.","The dollar tends to follow the Fed's expected path, which the 2-year yield tracks closely, so check that column too.","Auctions: the 30-year bond reopens Thu 10 Dec at 1:00 pm ET (Fri 2:00 am Perth), the same day as CPI. A weak auction (a 'tail') can push yields up quickly."],
+     table:[["Move","Dollar","Gold (typical)"],["Real yield rises","Up","Down"],["Real yield falls","Down","Up"],["Weak auction demand","Up (yields rise)","Down"]],
+     keys:[["the 10-year yield level",/10[- ]?y|10[- ]?year|4\.9|5\.1|yield/i],["real yield",/real/i],["direction versus a week ago",/up|down|rose|fell|higher|lower|rise|drop/i],["auctions or demand",/auction|bid|tail|demand/i],["gold link",/gold/i]] } },
+ { id:"cftc", n:5, title:"CFTC: how crowded is gold", box:"5 CFTC",
+   links:[["Disaggregated report, futures only","https://www.cftc.gov/dea/futures/other_lf.htm","Find GOLD - COMMODITY EXCHANGE INC., Managed Money"],["COMEX legacy report, futures only","https://www.cftc.gov/dea/futures/deacmxsf.htm","Gold is the first section"],["COT release schedule","https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm","Dec: 4, 11, 18, 28"],["COT home and explanations","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",""]],
+   prompts:["What is the report date (positions are as of a Tuesday)?","Find Managed Money long and short for gold. What is the net?","Is net long rising or falling versus last week?","Does it look crowded, balanced or washed out?"],
+   out:{ head:"Speculators are still solidly long gold, but not at an extreme.",
+     points:["Report of 17 Nov: managed money long 121,994 contracts, short 19,052, so net long about 102,900 (3 Nov was about 103,600, so roughly flat).","The older legacy view showed non-commercial net long of 166,132, down 23,975 on the week, so some selling had begun.","Positioning is a context tool, not a trigger. Very high net long means less fuel for further gains and more risk of a sharp drop; very low means selling may be exhausted. Readings near the middle tell you little.","The report lags: data is as of Tuesday and published Friday 3:30 pm ET. Because of a holiday, the report for 24 Nov positions is due Mon 30 Nov (Tue 1 Dec, 4:30 am Perth)."],
+     table:[["Net long reading","Meaning","Risk for gold"],["Very high","Crowded","Sharper drop on bad news"],["Middle","Balanced","Little signal"],["Very low","Washed out","Less selling left"]],
+     keys:[["managed money",/managed|money|speculat|hedge/i],["net long or short",/net|long|short/i],["change versus last week",/up|down|rose|fell|increase|decrease|higher|lower|change|flat/i],["crowded or not",/crowd|extreme|balanced|stretched|washed/i]] } },
+ { id:"wrap", n:6, title:"Dollar and gold: connect it all", box:"6 Gold", wrap:true,
+   links:[],
+   prompts:["Look up today's Dollar Index, 10-year real yield and gold price on your charting site and enter them below.","Trace the chain in your own words: what did each of the five sources say, and how do they push the dollar and gold?","Which link in the chain is doing the most work right now?","Make a call for the next 24 hours, and say what would change your mind."],
+   out:{ head:"The chain in one line: hotter data, more hike bets, higher real yields, stronger dollar, weaker gold, unless a shock or the Fed's tone breaks the pattern.",
+     points:["November so far: real yields rose about 30bp between 2 and 16 Nov, the Dollar Index hit a 19-month high near 103.4 on 13 Nov, and gold fell to about $3,875, a one-year low, after being above $4,130 on 5 Nov.","The dollar was soft only briefly, when the midterm result cut expected government spending: yields and the dollar fell and gold jumped over 3% in a day.","Gold can still rise against the trend on geopolitical shocks (US-Iran headlines) and central bank buying, so the chain is a tendency, not a law.","Biggest tests ahead: jobs report (4 Dec), Fed decision and dot plot (Thu 10 Dec, 3:00 am Perth), CPI (Thu 10 Dec, 9:30 pm Perth)."],
+     table:[["Fed on 9 Dec","Dollar","10-yr yield","Gold (typical)"],["Hike, more hikes signalled","Up","Up","Down"],["Hike, 'may be done'","Down","Down","Up"],["Hold (surprise)","Down sharply","Down","Up sharply"]],
+     keys:[["data or inflation",/data|inflation|cpi|jobs|payroll/i],["the Fed",/fed|hike|fomc/i],["yields",/yield/i],["the dollar",/dollar|dxy/i],["gold",/gold/i],["a call or what would change your mind",/would|if |unless|expect|predict|call|change my mind/i]] } }
+];
+
+var KEYS={
+ bls:{budget:17,go:[1,2],q:"Is inflation and hiring running hotter or cooler than expected, and what does that imply for the Fed, the dollar and gold?",
+  fields:[{id:"core",label:"Core CPI, month on month (%)",hint:"CPI page, table A, 'All items less food and energy'",type:"num"},{id:"pay",label:"Payrolls change (thousands)",hint:"Jobs report, summary at the top",type:"num"},{id:"unemp",label:"Unemployment rate (%)",hint:"Jobs report, headline",type:"num"},{id:"vs",label:"Versus forecast",hint:"Get the consensus from an economic calendar",type:"sel",opts:["Hotter","In line","Cooler"]}]},
+ eia:{budget:10,go:[0],q:"Is oil being pushed up or down, and could that change inflation worries and the Fed?",
+  fields:[{id:"crude",label:"Crude inventory change (million barrels)",hint:"Report summary, 'Crude oil' row",type:"num"},{id:"vs",label:"Versus expectations",hint:"Get the forecast from an economic calendar",type:"sel",opts:["Bigger draw","In line","Bigger build"]},{id:"dir",label:"Oil price direction this week",hint:"Your charting site",type:"sel",opts:["Up","Flat","Down"]}]},
+ fed:{budget:25,go:[2,1],q:"How hawkish or dovish is the Fed right now, and what is priced for the next meeting?",
+  fields:[{id:"dec",label:"Last decision",hint:"Latest FOMC statement",type:"sel",opts:["Hiked","Held","Cut"]},{id:"range",label:"Fed funds target range (%)",hint:"First line of the statement",type:"text"},{id:"tone",label:"Tone of recent speeches or minutes",hint:"Speeches page or the minutes",type:"sel",opts:["Hawkish","Neutral","Dovish"]},{id:"odds",label:"Market odds of a hike on 9 Dec (%)",hint:"CME FedWatch or a news page (not on the five sites)",type:"num"}]},
+ tsy:{budget:22,go:[0,1],q:"Are yields, especially real yields, rising or falling, and is that a headwind or tailwind for gold?",
+  fields:[{id:"y10",label:"10-year yield (%)",hint:"Yield curve page, 10 Yr column, latest row",type:"num"},{id:"r10",label:"10-year real yield (%)",hint:"Real yield page, 10 YR column, latest row",type:"num"},{id:"y2",label:"2-year yield (%)",hint:"Yield curve page, 2 Yr column",type:"num"},{id:"chg",label:"10-yr change versus previous day (bp)",hint:"Subtract the row above",type:"num"}]},
+ cftc:{budget:11,go:[0],q:"Are speculators crowded into gold or washed out, and did they add or cut this week?",
+  fields:[{id:"long",label:"Managed money long (contracts)",hint:"Disaggregated report, GOLD section",type:"num"},{id:"short",label:"Managed money short (contracts)",hint:"Same section",type:"num"},{id:"chg",label:"Net long versus last report",hint:"Compare with last week's figure",type:"sel",opts:["Net long rose","Flat","Net long fell"]}]}
+};
+SESSIONS.forEach(function(S){var k=KEYS[S.id];if(k){S.budget=k.budget;S.q=k.q;S.go=k.go;S.fields=k.fields}else{S.budget=15}});
+if(window.DATA){if(DATA.snap)for(var kk in DATA.snap)SNAP[kk]=DATA.snap[kk];SESSIONS.forEach(function(S){var o=DATA.out&&DATA.out[S.id];if(o){if(o.head)S.out.head=o.head;if(o.points)S.out.points=o.points}})}
+var BOARD=(window.DATA&&DATA.board)||[],ARCH=(window.DATA&&DATA.archive)||[],LATEST=(window.DATA&&DATA.latest)||{};
+var TOTAL=SESSIONS.reduce(function(a,S){return a+S.budget},0);
+var SRCMAP={bls:"BLS",fed:"Fed",tsy:"Treasury",cftc:"CFTC"};
+function $(s,r){return (r||document).querySelector(s)}
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else if(k.slice(0,2)==="on")e[k]=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function words(t){return (t||"").trim().split(/\s+/).filter(Boolean).length}
+function pad(n){return n<10?"0"+n:""+n}
+function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var today = dayKey(new Date());
+var state = {date:today, s:{}};
+var store = {col:null, ok:false};
+
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function sess(id){if(!state.s[id])state.s[id]={opened:[],text:"",revealed:false};return state.s[id]}
+var saveTimer=null;
+function save(){lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+  if(!store.col)return;
+  try{var p=store.col.doc("day-"+today).set(state);if(p&&p.then)p.then(function(){setSave("Synced to your account")},function(){setSave("Saved on this device only")})}catch(e){setSave("Saved on this device only")}
+},600)}
+function setSave(t){$("#c-save").textContent=t}
+function unwrap(d){if(!d)return null;if(d.exists===false)return null;var v=typeof d.data==="function"?d.data():(d.data!==undefined?d.data:d);return v&&typeof v==="object"?v:null}
+function doneCount(st){var n=0;SESSIONS.forEach(function(S){if(st&&st.s&&st.s[S.id]&&st.s[S.id].revealed)n++});return n}
+
+function isRevealed(i){return i<0||sess(SESSIONS[i].id).revealed}
+function unlocked(i){return i===0||isRevealed(i-1)}
+function statusOf(i){return sess(SESSIONS[i].id).revealed?"done":(unlocked(i)?"ready":"locked")}
+
+function drawFlow(){
+  var svg=$("#flow");svg.textContent="";var ns="http://www.w3.org/2000/svg";
+  function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+  var pos=[[20,20,140],[20,110,140],[205,65,140],[395,65,120],[395,160,120],[555,65,105]];
+  var defs=mk("defs",{});var m=mk("marker",{id:"ar",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:6,markerHeight:6,orient:"auto"});m.appendChild(mk("path",{d:"M2 1L8 5L2 9",fill:"none",stroke:"currentColor","stroke-width":1.5,"stroke-linecap":"round","stroke-linejoin":"round"}));defs.appendChild(m);svg.appendChild(defs);
+  function arrow(x1,y1,x2,y2){svg.appendChild(mk("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"currentColor","stroke-opacity":".55","stroke-width":1.5,"marker-end":"url(#ar)"}))}
+  arrow(162,48,203,82);arrow(162,138,203,104);arrow(347,93,393,93);arrow(517,93,553,93);arrow(517,188,590,120);
+  SESSIONS.forEach(function(S,i){var p=pos[i],st=statusOf(i);
+    var g=mk("g",{"class":"n",tabindex:0,role:"button","aria-label":S.box+", "+st});
+    var fill=st==="done"?"var(--tealbg)":(st==="ready"?"var(--card)":"var(--graybg)");
+    var stroke=st==="done"?"var(--teal)":(st==="ready"?"var(--purple)":"var(--line)");
+    g.appendChild(mk("rect",{x:p[0],y:p[1],width:p[2],height:56,rx:8,fill:fill,stroke:stroke,"stroke-width":st==="ready"?2:1}));
+    var t1=mk("text",{x:p[0]+p[2]/2,y:p[1]+23,"text-anchor":"middle",fill:"currentColor"});t1.setAttribute("style","font-weight:600");t1.textContent=S.box;g.appendChild(t1);
+    var t2=mk("text",{x:p[0]+p[2]/2,y:p[1]+42,"text-anchor":"middle",fill:"currentColor","fill-opacity":".7"});t2.textContent=st==="done"?"done":(st==="ready"?"ready to read":"locked");g.appendChild(t2);
+    g.onclick=function(){if(unlocked(i)){var el=document.getElementById("s-"+S.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}};
+    g.onkeydown=function(e){if(e.key==="Enter")g.onclick()};
+    svg.appendChild(g)});
+}
+
+function lineChart(svg,vals,lo,hi,color){
+  var W=640,H=200,L=44,R=16,T=14,B=28,n=vals.length,ns="http://www.w3.org/2000/svg";
+  function X(i){return L+i*(W-L-R)/(n-1)} function Y(v){return T+(hi-v)*(H-T-B)/(hi-lo)}
+  function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4;svg.appendChild(mk("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".15"}));var tx=mk("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent=v.toFixed(2);svg.appendChild(tx)}
+  var d="";vals.forEach(function(v,i){d+=(i?"L":"M")+X(i)+" "+Y(v)});
+  svg.appendChild(mk("path",{d:d,fill:"none",stroke:color,"stroke-width":2.5,"stroke-linejoin":"round"}));
+  var mi=vals.indexOf(Math.min.apply(null,vals)),ma=vals.indexOf(Math.max.apply(null,vals));
+  [[ma,-8],[mi,16],[n-1,-8]].forEach(function(p){var i=p[0];svg.appendChild(mk("circle",{cx:X(i),cy:Y(vals[i]),r:4,fill:color}));var tx=mk("text",{x:Math.min(X(i),W-40),y:Y(vals[i])+p[1],"text-anchor":"middle","font-size":12,fill:"currentColor"});tx.textContent=vals[i].toFixed(2)+"%";svg.appendChild(tx)});
+  SNAP.dates.forEach(function(dt,i){if(i%3===0||i===n-1){var tx=mk("text",{x:X(i),y:H-8,"text-anchor":"middle","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent=dt;svg.appendChild(tx)}});
+}
+
+
+var SER=(window.DATA&&DATA.series)||{dates:[],y10:[],real10:[],usd:[]};
+var EVENTS=((window.DATA&&DATA.events)||[]).map(function(e){return [Date.parse(e[0]+"T00:00:00Z"),e[1]]});
+function TS(d){return Date.parse(d+"T00:00:00Z")}
+function MON(t,y){return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:y?"numeric":undefined,timeZone:"UTC"})}
+function MY(t){return new Date(t).toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"})}
+function seriesPts(field){var pts=[];SER.dates.forEach(function(d,i){var v=SER[field]&&SER[field][i];if(v!=null)pts.push([TS(d),v])});
+  var last=pts.length?pts[pts.length-1][0]:0;
+  if(field==="y10"||field==="real10"){ARCH.forEach(function(r){if(r[field]!=null&&TS(r.d)>last)pts.push([TS(r.d),r[field]])})}
+  return pts}
+var IMP=(function(){var o={xau:[],dxy:[]};try{var r=JSON.parse(localStorage.getItem("ghub:imp")||"null");if(r){o.xau=r.xau||[];o.dxy=r.dxy||[]}}catch(e){}return o})();
+function impSave(){try{localStorage.setItem("ghub:imp",JSON.stringify(IMP))}catch(e){}}
+function goldPts(){if(IMP.xau.length)return IMP.xau;var m={};((window.DATA&&DATA.gold)||[]).forEach(function(g){m[TS(g[0])]=g[1]});ARCH.forEach(function(r){if(r.gold!=null){m[TS(r.gold_asof||r.d)]=r.gold}});return Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(t){return [t,m[t]]})}
+function mmFull(k){var a=((window.DATA&&DATA.mm)||[]).filter(function(g){return g.length>=4});return a.map(function(g){return [TS(g[0]),g[k]]}).sort(function(x,y){return x[0]-y[0]})}
+function mmPts(){var m={};((window.DATA&&DATA.mm)||[]).forEach(function(g){m[TS(g[0])]=g[1]});ARCH.forEach(function(r){if(r.mm_net!=null){m[TS(r.mm_asof||r.d)]=r.mm_net}});return Object.keys(m).map(Number).sort(function(a,b){return a-b}).map(function(t){return [t,m[t]]})}
+function svgEl(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function drawEmpty(host,title,msg){host.textContent="";host.appendChild(h("div",{"class":"chartcard"},[h("b",{text:title}),h("div",{"class":"emptych",text:msg})]))}
+function drawChart(host,cfg){
+  host.textContent="";
+  var card=h("div",{"class":"chartcard"});host.appendChild(card);
+  var head=h("div",{"class":"ch-h"});card.appendChild(head);
+  head.appendChild(h("div",{},[h("b",{text:cfg.title}),cfg.sub?h("div",{"class":"note",text:cfg.sub}):null]));
+  var wrapb=h("div",{"class":"ch-b"});card.appendChild(wrapb);
+  var tip=h("div",{"class":"tip"});tip.style.display="none";wrapb.appendChild(tip);
+  var legend=h("div",{"class":"leg"});card.appendChild(legend);
+  cfg.series.forEach(function(sr){if(cfg.series.length>1||cfg.legend)legend.appendChild(h("span",{},[h("i",{style:"background:"+sr.color}),sr.name]))});
+  var evl=h("ul",{"class":"evl"});card.appendChild(evl);
+  var cur=cfg.range==null?90:cfg.range;
+  if(cfg.ranges){var seg=h("div",{"class":"seg"});[["1M",30],["3M",90],["All",0]].forEach(function(o){var b=h("button",{text:o[0],"class":o[1]===cur?"on":""});b.onclick=function(){cur=o[1];[].forEach.call(seg.children,function(x){x.className=""});b.className="on";render()};seg.appendChild(b)});head.appendChild(seg)}
+  var svg=null,W=640,H=250,L=52,R=16,T=16,B=26;
+  function render(){
+    if(svg&&svg.parentNode)svg.parentNode.removeChild(svg);evl.textContent="";
+    svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});wrapb.insertBefore(svg,tip);
+    var all=[];cfg.series.forEach(function(sr){sr.pts.forEach(function(p){all.push(p[0])})});
+    if(!all.length){return}
+    var tmax=Math.max.apply(null,all);if(cfg.xmax)tmax=Math.max(tmax,cfg.xmax);
+    var tmin=cur?tmax-cur*86400000:Math.min.apply(null,all);
+    var vis=cfg.series.map(function(sr){var pts=sr.pts.filter(function(p){return p[0]>=tmin});
+      if(sr.step){var before=sr.pts.filter(function(p){return p[0]<tmin});if(before.length)pts=[[tmin,before[before.length-1][1]]].concat(pts)}
+      return {sr:sr,pts:pts}});
+    var vals=[];vis.forEach(function(x){x.pts.forEach(function(p){vals.push(p[1])})});
+    if(!vals.length){return}
+    var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*.14||Math.abs(hi)*.02||1;lo-=pad;hi+=pad;
+    if(cfg.ymin!=null)lo=cfg.ymin;if(cfg.ymax!=null)hi=cfg.ymax;
+    function X(t){return L+(t-tmin)/(tmax-tmin||1)*(W-L-R)}function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}
+    var yf=cfg.yfmt||function(v){return v.toFixed(2)};
+    for(var g=0;g<=4;g++){var v=lo+(hi-lo)*g/4;svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".12"}));var tx=svgEl("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent=yf(v);svg.appendChild(tx)}
+    for(var k=0;k<=4;k++){var t=tmin+(tmax-tmin)*k/4;var xt=svgEl("text",{x:X(t),y:H-8,"text-anchor":k===0?"start":(k===4?"end":"middle"),"font-size":11,fill:"currentColor","fill-opacity":".65"});xt.textContent=(tmax-tmin)>240*86400000?MY(t):MON(t);svg.appendChild(xt)}
+    var evs=(cfg.events||[]).filter(function(e){return e[0]>=tmin&&e[0]<=tmax});
+    evs.forEach(function(e,i){var x=X(e[0]),L2=String.fromCharCode(65+i);
+      svg.appendChild(svgEl("line",{x1:x,x2:x,y1:T+10,y2:H-B,stroke:"currentColor","stroke-opacity":".3","stroke-dasharray":"3 3"}));
+      var c=svgEl("circle",{cx:x,cy:T+6,r:8,fill:"var(--graybg)",stroke:"currentColor","stroke-opacity":".4"});var tt=svgEl("title",{});tt.textContent=MON(e[0])+": "+e[1];c.appendChild(tt);svg.appendChild(c);
+      var lt=svgEl("text",{x:x,y:T+10,"text-anchor":"middle","font-size":10,fill:"currentColor"});lt.textContent=L2;svg.appendChild(lt);
+      var li=h("li",{},[h("b",{text:L2}),MON(e[0])+": "+e[1]]);evl.appendChild(li)});
+    vis.forEach(function(x){var pts=x.pts;if(!pts.length)return;var d="";
+      if(x.sr.step){pts.forEach(function(p,i){d+=i?("H"+X(p[0])+"V"+Y(p[1])):("M"+X(p[0])+" "+Y(p[1]))});d+="H"+X(tmax)}
+      else{pts.forEach(function(p,i){d+=(i?"L":"M")+X(p[0])+" "+Y(p[1])})}
+      svg.appendChild(svgEl("path",{d:d,fill:"none",stroke:x.sr.color,"stroke-width":2.4,"stroke-linejoin":"round","stroke-linecap":"round"}));
+      if(x.sr.dots)pts.forEach(function(p){svg.appendChild(svgEl("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,fill:x.sr.color}))});
+      var lp=pts[pts.length-1];svg.appendChild(svgEl("circle",{cx:X(lp[0]),cy:Y(lp[1]),r:4,fill:x.sr.color}));
+      var lt=svgEl("text",{x:Math.min(X(lp[0]),W-R)-6,y:Y(lp[1])-9,"text-anchor":"end","font-size":12,"font-weight":600,fill:"currentColor"});lt.textContent=yf(lp[1]);svg.appendChild(lt)});
+    var cross=svgEl("line",{y1:T,y2:H-B,stroke:"currentColor","stroke-opacity":".5",visibility:"hidden"});svg.appendChild(cross);
+    var dotsG=svgEl("g",{});svg.appendChild(dotsG);
+    var ov=svgEl("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"});svg.appendChild(ov);
+    function show(cx){var rc=svg.getBoundingClientRect();var x=(cx-rc.left)*W/rc.width;if(x<L||x>W-R){hide();return}
+      var t=tmin+(x-L)/(W-L-R)*(tmax-tmin);var base=null,bd=1e18;
+      vis.forEach(function(v){v.pts.forEach(function(p){var dd=Math.abs(p[0]-t);if(dd<bd){bd=dd;base=p[0]}})});
+      if(base==null)return;cross.setAttribute("x1",X(base));cross.setAttribute("x2",X(base));cross.setAttribute("visibility","visible");
+      dotsG.textContent="";tip.textContent="";tip.appendChild(h("div",{text:MON(base,true)}));
+      vis.forEach(function(v){var q=null;v.pts.forEach(function(p){if(p[0]<=base)q=p});if(q){dotsG.appendChild(svgEl("circle",{cx:X(q[0]),cy:Y(q[1]),r:4.5,fill:v.sr.color,stroke:"var(--card)","stroke-width":1.5}));tip.appendChild(h("div",{text:(cfg.series.length>1?v.sr.name+": ":"")+yf(q[1])}))}});
+      tip.style.display="block";var px=X(base)/W*rc.width;tip.style.left=(px>rc.width*.6?px-tip.offsetWidth-10:px+10)+"px"}
+    function hide(){tip.style.display="none";cross.setAttribute("visibility","hidden");dotsG.textContent=""}
+    ov.addEventListener("mousemove",function(e){show(e.clientX)});ov.addEventListener("mouseleave",hide);
+    ov.addEventListener("touchmove",function(e){if(e.touches[0])show(e.touches[0].clientX)},{passive:true});ov.addEventListener("touchend",hide);
+  }
+  render();
+}
+function drawBars(host,cfg){
+  host.textContent="";var card=h("div",{"class":"chartcard"});host.appendChild(card);
+  card.appendChild(h("b",{text:cfg.title}));if(cfg.sub)card.appendChild(h("div",{"class":"note",text:cfg.sub}));
+  var W=640,H=210,L=20,R=20,T=24,B=34,n=cfg.items.length;var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});card.appendChild(svg);
+  var vs=cfg.items.map(function(i){return i.v}),hi=Math.max.apply(null,vs.concat([0])),lo=Math.min.apply(null,vs.concat([0]));if(hi===lo)hi=lo+1;
+  function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}var bw=Math.min(90,(W-L-R)/n*.6);
+  svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:"currentColor","stroke-opacity":".4"}));
+  cfg.items.forEach(function(it,i){var cx=L+(W-L-R)*(i+.5)/n;var y1=Y(Math.max(it.v,0)),y2=Y(Math.min(it.v,0));
+    svg.appendChild(svgEl("rect",{x:cx-bw/2,y:y1,width:bw,height:Math.max(2,y2-y1),rx:4,fill:cfg.color||"#378add"}));
+    var vt=svgEl("text",{x:cx,y:(it.v>=0?y1-6:y2+14),"text-anchor":"middle","font-size":12,"font-weight":600,fill:"currentColor"});vt.textContent=(cfg.fmt||String)(it.v);svg.appendChild(vt);
+    var lt=svgEl("text",{x:cx,y:H-12,"text-anchor":"middle","font-size":11,fill:"currentColor","fill-opacity":".7"});lt.textContent=it.l;svg.appendChild(lt)})
+}
+function localDays(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var v=lsGet(k);if(v&&v.date)out.push(v)}}}catch(e){}return out.sort(function(a,b){return a.date<b.date?-1:1})}
+function usdPts(){return IMP.dxy.length?IMP.dxy:seriesPts("usd")}
+function sideCharts(S,host){
+  function slot(){var d=h("div");host.appendChild(d);return d}
+  var id=S.id,D=window.DATA||{};
+  if(id==="bls"){drawBars(slot(),{title:"Consumer prices, month on month (%)",sub:"Latest CPI releases, BLS",items:(D.cpi||[]).map(function(c){return {l:c[0],v:c[1]}}),fmt:function(v){return v.toFixed(1)+"%"},color:"#378add"})}
+  else if(id==="eia"){var it=[];localDays().forEach(function(d){var x=d.s&&d.s.eia&&d.s.eia.k&&d.s.eia.k.crude;var n=parseFloat(x);if(!isNaN(n))it.push({l:d.date.slice(5),v:n})});
+    if(it.length)drawBars(slot(),{title:"Crude inventory change you recorded (million barrels)",sub:"From your journal, one bar per day",items:it.slice(-8),fmt:function(v){return (v>0?"+":"")+v},color:"#ba7517"});
+    else drawEmpty(slot(),"Crude inventory change you recorded","This chart fills in from the numbers you capture each day. The EIA page has no history chart on the scan, so your own readings build it.")}
+  else if(id==="fed"){drawChart(slot(),{title:"Fed funds target range, upper bound",sub:"Dec 2025 to now, Federal Reserve",series:[{name:"Upper bound",color:"#534ab7",pts:(D.fed||[]).map(function(f){return [TS(f[0]),f[1]]}),step:true,dots:true}],xmax:TS(today),yfmt:function(v){return v.toFixed(2)+"%"},range:0,events:EVENTS.filter(function(e){return e[1].indexOf("Fed")===0})})}
+  else if(id==="tsy"){drawChart(slot(),{title:"10-year Treasury yield and real yield",sub:"Daily, Treasury and FRED",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS})}
+  else if(id==="cftc"){drawChart(slot(),{title:"Gold managed money net long (contracts)",sub:"CFTC Commitments of Traders, weekly (Tuesday positions), managed money, COMEX gold",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true})}
+  else if(id==="wrap"){drawChart(slot(),{title:"US dollar, trade-weighted broad index",sub:"Fed series via FRED; lags about a week. Not the ICE DXY.",series:[{name:IMP.dxy.length?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
+    drawChart(slot(),{title:"Gold, XAUUSD spot",sub:"Levels reported in news on the dates shown, not daily closes",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:!IMP.xau.length}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},ranges:!!IMP.xau.length,range:IMP.xau.length?180:0})}
+}
+function spark(vals,color){var n=vals.length;if(n<2)return h("span");var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(hi===lo)hi=lo+1;
+  var d="";vals.forEach(function(v,i){d+=(i?"L":"M")+(i/(n-1)*100).toFixed(1)+" "+(28-(v-lo)/(hi-lo)*26).toFixed(1)});
+  var sv=svgEl("svg",{viewBox:"0 0 100 30",preserveAspectRatio:"none",width:"100%"});sv.appendChild(svgEl("path",{d:d,fill:"none",stroke:color,"stroke-width":2,"vector-effect":"non-scaling-stroke"}));return sv}
+function renderKpis(){
+  var box=$("#kpis");if(!box)return;box.textContent="";
+  function tile(l,v,d,sp,col){var t=h("div",{"class":"kpi"},[h("div",{"class":"kl",text:l}),h("div",{"class":"kv",text:v}),h("div",{"class":"kd",text:d})]);if(sp)t.appendChild(sp);box.appendChild(t)}
+  function lastVals(f,n){var p=seriesPts(f);return p.slice(-n).map(function(x){return x[1]})}
+  var y=seriesPts("y10"),r=seriesPts("real10"),u=usdPts();
+  if(y.length>1){var a=y[y.length-1],b=y[y.length-2];tile("10-yr yield",a[1].toFixed(2)+"%",(a[1]>=b[1]?"▲ ":"▼ ")+Math.abs((a[1]-b[1])*100).toFixed(0)+" bp vs previous day ("+MON(a[0])+")",spark(lastVals("y10",40),"#378add"))}
+  if(r.length>1){var a2=r[r.length-1],b2=r[r.length-2];tile("10-yr real yield",a2[1].toFixed(2)+"%",(a2[1]>=b2[1]?"▲ ":"▼ ")+Math.abs((a2[1]-b2[1])*100).toFixed(0)+" bp vs previous day ("+MON(a2[0])+")",spark(lastVals("real10",40),"#ba7517"))}
+  if(u.length>5){var a3=u[u.length-1],b3=u[u.length-6];tile("Dollar, broad index",a3[1].toFixed(1),(a3[1]>=b3[1]?"▲ ":"▼ ")+Math.abs((a3[1]/b3[1]-1)*100).toFixed(1)+"% over 5 days ("+MON(a3[0])+")",spark(lastVals("usd",40),"#534ab7"))}
+  var g=BOARD.filter(function(x){return x.m.indexOf("Gold, XAU")===0})[0];
+  if(g){tile("Gold, XAUUSD",fmt(g.v,g.u),g.p!=null?((g.v>=g.p?"▲ $":"▼ $")+Math.abs(Math.round(g.v-g.p))+" vs "+g.pd+" (as of "+g.vd+")"):"as of "+g.vd,spark(goldPts().map(function(x){return x[1]}),"#ba7517"))}
+  tile("Fed funds range","3.75 to 4.00%","Held 28 Oct. Next: 8-9 Dec",null);
+  var c={bear:0,neutral:0,bull:0},n=0;SESSIONS.forEach(function(S){if(!S.wrap){var v=sess(S.id).sig;if(v){c[v]++;n++}}});
+  var lean=n<5?(n?"In progress":"Not started"):(c.bull-c.bear<=-2?"Leans bearish":(c.bull-c.bear>=2?"Leans bullish":"Mixed"));
+  tile("Your lean for gold",lean,n+" of 5 sources read",null);
+}
+function renderMCharts(){
+  var box=$("#mcharts");box.textContent="";
+  function slot(){var d=h("div");box.appendChild(d);return d}
+  drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS});
+  drawChart(slot(),{title:"Dollar performance",sub:IMP.dxy.length?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
+  drawChart(slot(),{title:"Gold, XAUUSD spot",sub:IMP.xau.length?"XAUUSD daily close, from your imported file":"Levels reported in news on the dates shown, not daily closes. Import daily closes above for the full history.",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:true}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},range:0});
+}
+function revealPanel(S,ss){
+  var o=S.out,box=h("div",{"class":"rleft"});
+  box.appendChild(h("h3",{"class":"head",text:"Outcome: "+o.head}));
+  if(!S.wrap&&S.fields){box.appendChild(h("p",{"class":"note",text:"Your numbers: "+S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+" "+(ss.k[f.id]||"-")}).join("; ")+". Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
+  if(S.wrap){var c={bear:0,neutral:0,bull:0};SESSIONS.forEach(function(X){if(!X.wrap){var v=sess(X.id).sig;if(v)c[v]++}});var sc=c.bull-c.bear;var lean=sc<=-2?"leans bearish for gold":(sc>=2?"leans bullish for gold":"is mixed");
+    box.appendChild(h("div",{"class":"banner",style:"background:var(--purplebg);color:var(--purple)",text:"Your five readings: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish. Your composite "+lean+". This tallies your own judgement, it is not a forecast. Compare it with what the market does."}))}
+  var ul=h("ul",{"class":"q"});o.points.forEach(function(p){ul.appendChild(h("li",{text:p}))});box.appendChild(ul);
+  box.appendChild(h("h3",{text:"How it usually moves the dollar and gold"}));
+  var t=h("table");o.table.forEach(function(r,ri){var tr=h("tr");r.forEach(function(c){tr.appendChild(h(ri===0?"th":"td",{text:c}))});t.appendChild(tr)});
+  box.appendChild(h("div",{"class":"tbl"},[t]));
+  box.appendChild(h("h3",{text:"What your summary covered"}));
+  var cov=h("div",{"class":"cov"});var hits=0;
+  o.keys.forEach(function(k){var hit=k[1].test(ss.text);if(hit)hits++;cov.appendChild(h("span",{"class":hit?"hit":"miss",text:(hit?"mentioned: ":"not mentioned: ")+k[0]}))});
+  box.appendChild(cov);
+  box.appendChild(h("p",{"class":"note",text:"This is a simple word check, not a grade. If something is marked missing, reread that part and add a line in your journal."}));
+  var fbOut=h("div");box.appendChild(fbOut);
+  if(ss.feedback){fbOut.appendChild(h("div",{"class":"fb",text:ss.feedback}))}
+  var outer=h("div",{"class":"reveal rsplit"});var right=h("div",{"class":"rright"});sideCharts(S,right);outer.appendChild(box);outer.appendChild(right);
+  return outer;
+}
+
+function buildSession(S,i){
+  var st=statusOf(i),ss=sess(S.id),minw=S.wrap?WRAPW:MINW;
+  var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
+  card.appendChild(h("div",{"class":"sh"},[h("h2",{text:S.n+". "+S.title,style:"margin:0"}),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
+  if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
+  var disabled=ss.revealed;
+  card.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
+  if(S.links.length){
+    function mkLink(l){
+      var opened=ss.opened.indexOf(l[1])>=0;
+      var a=h("a",{href:l[1],target:"_blank",rel:"noopener","class":opened?"opened":""},[h("span",{"class":"tick",text:opened?"\u2713":""}),h("span",{},[h("span",{"class":"t",text:l[0]}),l[2]?h("small",{text:l[2]}):null])]);
+      a.addEventListener("click",function(){if(ss.opened.indexOf(l[1])<0){ss.opened.push(l[1]);a.className="opened";a.firstChild.textContent="\u2713";save()}});
+      return a}
+    var go=S.go||S.links.map(function(_,i){return i});
+    var lk=h("div",{"class":"links"});
+    go.forEach(function(i){lk.appendChild(mkLink(S.links[i]))});
+    card.appendChild(lk);
+    var extra=S.links.filter(function(_,i){return go.indexOf(i)<0});
+    if(extra.length){var det=h("details",{},[h("summary",{text:"More sources (optional, skip if short of time)"})]);var lk2=h("div",{"class":"links"});extra.forEach(function(l){lk2.appendChild(mkLink(l))});det.appendChild(lk2);card.appendChild(det)}
+  }
+  var srcn=SRCMAP[S.id];
+  if(srcn){var rows=BOARD.filter(function(b){return b.src===srcn});if(rows.length){card.appendChild(h("p",{"class":"note",style:"margin-top:8px",text:"Last scan: "+rows.map(function(b){return b.m+" "+fmt(b.v,b.u)+" ("+b.vd+")"+(b.p!=null?", previous "+fmt(b.p,b.u)+" ("+b.pd+")":"")}).join("; ")+"."}))}}
+  if(S.wrap){
+    card.appendChild(h("p",{"class":"note",text:"Use your own charting site for these three numbers (none of the five sites publishes them)."}));
+    ss.f=ss.f||{dxy:"",real:"",gold:"",pd:"",pg:""};
+    var g3=h("div",{"class":"grid3"});
+    [["dxy","Dollar Index (DXY)"],["real","10-yr real yield %"],["gold","Gold price (USD/oz)"]].forEach(function(f){
+      var inp=h("input",{type:"text",inputmode:"decimal",value:ss.f[f[0]]||""});inp.disabled=disabled;
+      inp.addEventListener("input",function(){ss.f[f[0]]=inp.value;save();refreshBtn()});
+      g3.appendChild(h("div",{},[h("label",{"class":"l",text:f[1]}),inp]))});
+    card.appendChild(g3);
+    var g2=h("div",{"class":"grid3",style:"margin-top:8px"});
+    [["pd","Your call: dollar next 24h"],["pg","Your call: gold next 24h"]].forEach(function(f){
+      var sel=h("select",{},[["","Choose..."],["up","Up"],["flat","Flat"],["down","Down"]].map(function(o){var op=h("option",{value:o[0],text:o[1]});return op}));
+      sel.value=ss.f[f[0]]||"";sel.disabled=disabled;
+      sel.addEventListener("change",function(){ss.f[f[0]]=sel.value;save();refreshBtn()});
+      g2.appendChild(h("div",{},[h("label",{"class":"l",text:f[1]}),sel]))});
+    card.appendChild(g2);
+  }
+  if(!S.wrap){
+    ss.k=ss.k||{};
+    card.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Capture only these numbers. The rest of the page can wait."}));
+    var kg=h("div",{"class":"grid3"});
+    S.fields.forEach(function(f){var el;
+      if(f.type==="sel"){el=h("select",{},[h("option",{value:"",text:"Choose..."})].concat(f.opts.map(function(o){return h("option",{value:o,text:o})})));el.value=ss.k[f.id]||"";el.addEventListener("change",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
+      else{el=h("input",{type:"text",inputmode:f.type==="num"?"decimal":"text",value:ss.k[f.id]||""});el.addEventListener("input",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
+      el.disabled=disabled;
+      kg.appendChild(h("div",{},[h("label",{"class":"l",text:f.label}),el,h("div",{"class":"note",text:f.hint})]))});
+    card.appendChild(kg);
+    var sg=h("select",{},[["","Choose..."],["bear","Bearish for gold"],["neutral","Neutral"],["bull","Bullish for gold"]].map(function(o){return h("option",{value:o[0],text:o[1]})}));sg.value=ss.sig||"";sg.disabled=disabled;sg.addEventListener("change",function(){ss.sig=sg.value;save();refreshBtn()});
+    card.appendChild(h("div",{style:"margin-top:10px;max-width:260px"},[h("label",{"class":"l",text:"Your read of this source for gold"}),sg]));
+    card.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Question for your summary: "+S.q}));
+  }else{
+    card.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
+    var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});card.appendChild(ul);
+  }
+  card.appendChild(h("div",{"class":"step",text:"STEP 2: WRITE YOUR SUMMARY ("+minw+"+ words, about 3 minutes)"}));
+  var ta=h("textarea",{placeholder:"In your own words: what did you read, what stood out, and what does it mean for the dollar and gold?"});ta.value=ss.text||"";ta.disabled=disabled;
+  var meter=h("div",{"class":"meter"});var mw=h("span"),mh=h("span");meter.appendChild(mw);meter.appendChild(mh);
+  var btn=h("button",{"class":"pri",text:"Save summary and reveal outcome"});
+  function ready(){
+    var okW=words(ta.value)>=minw, okR;
+    if(S.wrap){okR=!!(ss.f.dxy&&ss.f.real&&ss.f.gold&&ss.f.pd&&ss.f.pg)}else{okR=!!ss.sig&&S.fields.every(function(f){return ss.k[f.id]})}
+    return {okW:okW,okR:okR}}
+  function paint(){var r=ready(),w=words(ta.value);
+    mw.textContent=w+" / "+minw+" words";mw.className=r.okW?"ok":"";
+    mh.textContent=r.okR?"":(S.wrap?"Enter the three numbers and both calls to unlock":"Fill in every number and your read to unlock");
+    btn.disabled=disabled||!(r.okW&&r.okR)}
+  ta.addEventListener("input",function(){ss.text=ta.value;save();paint()});
+  window["__paint_"+S.id]=paint;
+  btn.onclick=function(){var r=ready();if(!(r.okW&&r.okR))return;ss.text=ta.value;ss.revealed=true;ss.revealedAt=Date.now();save();render(S.id)};
+  card.appendChild(ta);card.appendChild(meter);
+  if(!disabled)card.appendChild(btn);
+  paint();
+  if(ss.revealed){card.appendChild(revealPanel(S,ss))}
+  return card;
+}
+function refreshBtn(){SESSIONS.forEach(function(S){var f=window["__paint_"+S.id];if(f&&!sess(S.id).revealed)f()})}
+
+function render(scrollTo){
+  drawFlow();
+  var root=$("#sessions");root.textContent="";
+  SESSIONS.forEach(function(S,i){root.appendChild(buildSession(S,i))});
+  var n=doneCount(state);if(n===SESSIONS.length&&state.t0&&!state.t1){state.t1=Date.now();save()}tick();
+  if(n===SESSIONS.length){root.appendChild(h("div",{"class":"card",style:"border-color:var(--teal)"},[h("h3",{text:"Day complete: "+today,style:"margin-top:0"}),h("p",{text:"All six sessions are saved to your journal. Come back tomorrow, reload for the new scan, and compare your call with what actually happened."})]))}
+  renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();
+  if(scrollTo){var nxt=null;for(var i=0;i<SESSIONS.length;i++){if(SESSIONS[i].id===scrollTo){nxt=i}}
+    var target=document.getElementById("s-"+scrollTo);if(target){var rv=target.querySelector(".reveal");if(rv)rv.scrollIntoView({behavior:"smooth",block:"start"})}}
+}
+
+function allDays(cb){
+  var map={};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var v=lsGet(k);if(v&&v.date)map[v.date]=v}}}catch(e){}
+  function fin(){cb(Object.keys(map).sort().reverse().map(function(d){return map[d]}))}
+  if(store.col&&store.col.get){try{var p=store.col.get();Promise.resolve(p).then(function(qs){var docs=(qs&&qs.docs)||(Array.isArray(qs)?qs:[]);docs.forEach(function(d){var v=unwrap(d);if(v&&v.date&&v.s&&(!map[v.date]||doneCount(v)>doneCount(map[v.date])))map[v.date]=v});fin()},fin);return}catch(e){}}
+  fin();
+}
+function renderHist(){
+  allDays(function(days){
+    lastDays=days;
+    var box=$("#hist");box.textContent="";
+    if(!days.length){box.appendChild(h("p",{"class":"note",text:"Nothing saved yet. Complete a session and it appears here."}));return}
+    function one(d){var det=h("details");det.appendChild(h("summary",{text:d.date+": "+doneCount(d)+" of "+SESSIONS.length+" sessions"}));
+      SESSIONS.forEach(function(S){var x=d.s&&d.s[S.id];if(x&&x.text){det.appendChild(h("h3",{text:S.title}));
+        if(x.k)det.appendChild(h("p",{"class":"note",text:S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+": "+(x.k[f.id]||"-")}).join("; ")+(x.sig?". Read: "+x.sig:"")}));
+        det.appendChild(h("div",{"class":"mine",text:x.text}));
+        if(S.wrap&&x.f)det.appendChild(h("p",{"class":"note",text:"DXY "+x.f.dxy+", real yield "+x.f.real+"%, gold "+x.f.gold+". Your calls: dollar "+x.f.pd+", gold "+x.f.pg+"."}))}});return det}
+    days.slice(0,5).forEach(function(d){box.appendChild(one(d))});
+    if(days.length>5){var old=h("details",{},[h("summary",{text:"Older days ("+(days.length-5)+", up to 6 months)"})]);days.slice(5).forEach(function(d){old.appendChild(one(d))});box.appendChild(old)}
+    var b=$("#jcsv");if(!b){var msg=h("span",{"class":"note",id:"jmsg",style:"margin-left:8px"});b=h("button",{id:"jcsv",text:"Copy journal as CSV"});b.onclick=function(){showCsv(journalCsv(),$("#jmsg"))};$("#copy").parentNode.appendChild(b);$("#copy").parentNode.appendChild(msg)}
+  });
+}
+function yesterday(){
+  allDays(function(days){
+    var prev=days.filter(function(d){return d.date<today})[0];
+    if(!prev||!prev.s||!prev.s.wrap||!prev.s.wrap.f||!prev.s.wrap.f.pd)return;
+    var f=prev.s.wrap.f;
+    $("#yday").textContent="";
+    $("#yday").appendChild(h("div",{"class":"card"},[h("h3",{text:"Score your last call ("+prev.date+")",style:"margin-top:0"}),h("p",{text:"You called the dollar "+f.pd+" and gold "+f.pg+", with the Dollar Index at "+f.dxy+", real yield "+f.real+"% and gold at "+f.gold+". Check your charting site now: were you right, and which link in the chain surprised you?"})]))
+  });
+}
+
+function fmt(v,u){if(v==null)return "-";if(u==="%")return v.toFixed(2)+"%";if(u==="$")return "$"+Math.round(v).toLocaleString();if(u==="k")return v+"k";if(Math.abs(v)>=1000)return Math.round(v).toLocaleString();return String(v)}
+function renderBoard(){
+  var box=$("#board");box.textContent="";
+  var t=h("table");var hr=h("tr");["Metric","Latest (as of)","Previous (as of)","Change","Source"].forEach(function(c){hr.appendChild(h("th",{text:c}))});t.appendChild(hr);
+  BOARD.forEach(function(b){var tr=h("tr");
+    tr.appendChild(h("td",{text:b.m}));
+    tr.appendChild(h("td",{text:fmt(b.v,b.u)+" ("+b.vd+")"}));
+    tr.appendChild(h("td",{text:b.p!=null?fmt(b.p,b.u)+" ("+b.pd+")":"none ("+b.pd+")"}));
+    var ch=h("td");if(b.p!=null){var d=b.v-b.p;var dd=b.u==="%"?(Math.abs(d)).toFixed(2)+(" pts"):fmt(Math.abs(d),b.u);ch.textContent=(d>0?"▲ ":(d<0?"▼ ":"= "))+dd;ch.className=d>0?"up":(d<0?"dn":"")}else{ch.textContent="-"}
+    tr.appendChild(ch);
+    var sc=h("td");if(b.url){sc.appendChild(h("a",{href:b.url,target:"_blank",rel:"noopener","class":"inl",text:b.src}))}else{sc.textContent=b.src}
+    tr.appendChild(sc);t.appendChild(tr)});
+  box.appendChild(t);
+  box.appendChild(h("p",{"class":"note",text:"Green means the number rose, red means it fell; neither says whether it is good or bad for gold. Compare dates: readings are as of different days."}));
+}
+function renderMap(){
+  var m=$("#map");m.textContent="";
+  function idx(id){for(var i=0;i<SESSIONS.length;i++)if(SESSIONS[i].id===id)return i;return -1}
+  function card(id,cls){var S=SESSIONS[idx(id)],i=idx(id),st=statusOf(i);
+    var c=h("div",{"class":"mcard "+(cls||"")});
+    c.appendChild(h("div",{"class":"sh"},[h("b",{text:S.n+". "+S.title}),h("span",{"class":"badge "+st,text:(st==="done"?"done":(st==="ready"?"ready":"locked"))+" | "+S.budget+" min"})]));
+    c.appendChild(h("div",{"class":"latest",text:LATEST[id]||""}));
+    var lk=h("div",{"class":"links"});S.links.forEach(function(l){lk.appendChild(h("a",{href:l[1],target:"_blank",rel:"noopener"},[h("span",{},[h("span",{"class":"t",text:l[0]}),l[2]?h("small",{text:l[2]}):null])]))});
+    c.appendChild(lk);return c}
+  function arrow(t,up){return h("div",{"class":"arrow"},[h("b",{text:up?"↑":"↓"}),t])}
+  m.appendChild(h("div",{"class":"mrow"},[card("bls"),card("eia")]));
+  m.appendChild(arrow("the Fed reads the data and sets the price of money"));
+  m.appendChild(card("fed","purple"));
+  m.appendChild(arrow("traders reprice instantly: Treasury yields move"));
+  m.appendChild(card("tsy"));
+  m.appendChild(arrow("higher US yields lift the dollar; a stronger dollar weighs on gold"));
+  var mk=h("div",{"class":"mcard amber"});mk.appendChild(h("b",{text:"6. Dollar and gold (XAUUSD spot)"}));mk.appendChild(h("div",{"class":"latest",text:LATEST.mkt||""}));mk.appendChild(h("div",{"class":"note",text:"Not published by the five sites. Use your charting site for DXY and XAUUSD."}));m.appendChild(mk);
+  m.appendChild(arrow("positioning shows how crowded gold already is",true));
+  m.appendChild(card("cftc"));
+}
+function renderArch(){
+  var box=$("#arch");box.textContent="";
+  var rows=ARCH.slice().sort(function(a,b){return a.d<b.d?1:-1});
+  box.appendChild(h("p",{"class":"note",text:rows.length+" daily rows archived (max about 190, about 6 months). Each morning's scan adds a row. Copy the CSV into a spreadsheet for backtesting."}));
+  function tbl(list){var t=h("table");var hr=h("tr");["Date","10-yr %","Real 10-yr %","Gold $","DXY","MM net long"].forEach(function(c){hr.appendChild(h("th",{text:c}))});t.appendChild(hr);
+    list.forEach(function(r){var tr=h("tr");[r.d,r.y10!=null?r.y10.toFixed(2):"-",r.real10!=null?r.real10.toFixed(2):"-",r.gold!=null?Math.round(r.gold).toLocaleString():"-",r.dxy!=null?r.dxy:"-",r.mm_net!=null?Math.round(r.mm_net).toLocaleString():"-"].forEach(function(c){tr.appendChild(h("td",{text:String(c)}))});t.appendChild(tr)});return h("div",{"class":"tbl"},[t])}
+  box.appendChild(tbl(rows.slice(0,5)));
+  if(rows.length>5){var d=h("details",{},[h("summary",{text:"Older rows ("+(rows.length-5)+")"}),tbl(rows.slice(5))]);box.appendChild(d)}
+  var b=h("button",{text:"Copy archive as CSV"});var msg=h("span",{"class":"note",style:"margin-left:8px"});
+  b.onclick=function(){var cols=["d","y10","real10","gold","gold_asof","dxy","dxy_asof","mm_net","mm_asof","cpi_mm","unemp","payrolls","fedhi","fedlo","note"];var out=[cols.join(",")];
+    rows.slice().reverse().forEach(function(r){out.push(cols.map(function(c){return csvc(r[c])}).join(","))});showCsv(out.join("\n"),msg)};
+  box.appendChild(h("div",{"class":"row"},[b,msg]));
+}
+function csvc(v){if(v==null)return "";v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function showCsv(text,msg){var ta=$("#csvout");ta.style.display="block";ta.value=text;try{navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied. The CSV is also shown below."},function(){msg.textContent="Copy was blocked, select the text below instead."})}catch(e){msg.textContent="Copy was blocked, select the text below instead."}}
+var lastDays=[];
+function journalCsv(){
+  var cols=["date","bls_signal","eia_signal","fed_signal","tsy_signal","cftc_signal","composite","dxy","real_yield","gold","call_dollar","call_gold","minutes","summaries"];
+  var out=[cols.join(",")];
+  lastDays.slice().reverse().forEach(function(d){var sg=function(id){return d.s&&d.s[id]&&d.s[id].sig||""};var c={bear:0,neutral:0,bull:0};["bls","eia","fed","tsy","cftc"].forEach(function(id){var v=sg(id);if(v)c[v]++});
+    var w=(d.s&&d.s.wrap&&d.s.wrap.f)||{};var lean=c.bull-c.bear;var comp=(c.bear+c.neutral+c.bull)?(lean<=-2?"bearish":(lean>=2?"bullish":"mixed")):"";
+    var mins=d.t0&&d.t1?Math.round((d.t1-d.t0)/60000):"";
+    var sums=SESSIONS.map(function(S){var x=d.s&&d.s[S.id];return x&&x.text?S.box+": "+x.text:""}).filter(Boolean).join(" | ");
+    out.push([d.date,sg("bls"),sg("eia"),sg("fed"),sg("tsy"),sg("cftc"),comp,w.dxy||"",w.real||"",w.gold||"",w.pd||"",w.pg||"",mins,sums].map(csvc).join(","))});
+  return out.join("\n")}
+function exportText(){
+  var out="Gold and dollar journal, "+today+"\n\n";
+  SESSIONS.forEach(function(S){var x=sess(S.id);if(x.text){out+=S.title.toUpperCase()+"\n"+x.text+"\n\n";if(S.wrap&&x.f)out+="DXY "+x.f.dxy+", real yield "+x.f.real+"%, gold "+x.f.gold+". Calls: dollar "+x.f.pd+", gold "+x.f.pg+"\n\n"}});
+  return out;
+}
+
+$("#sub").textContent="A "+TOTAL+"-minute pre-market routine: capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload each day for the newest scan.";
+$("#clk").textContent="Start the "+TOTAL+"-minute clock";
+$("#c-scan").textContent="Last scanned: "+SNAP.scanned;
+$("#c-reg").textContent=SNAP.regime;
+$("#c-date").textContent="Today: "+today;
+(function(){var age=(Date.now()-new Date(SNAP.scannedISO).getTime())/3600000;
+  if(age>30){$("#stale").appendChild(h("div",{"class":"banner",text:"This scan is about "+Math.round(age/24*10)/10+" days old, so the outcomes may be out of date. Ask Claude to refresh the page, then reload. You can still read the live sources and write your summaries."}))}})();
+function tick(){var el=$("#c-clock");if(!state.t0){el.textContent="Budget: "+TOTAL+" min";return}var end=state.t1||Date.now();var m=Math.floor((end-state.t0)/60000);if(state.t1){el.textContent="Finished in "+m+" min"}else{var left=TOTAL-m;el.textContent=left>=0?"Clock: "+left+" min left":"Clock: "+(-left)+" min over"}}
+$("#clk").onclick=function(){if(!state.t0){state.t0=Date.now();save();$("#clk").textContent="Clock running"}tick()};
+setInterval(tick,20000);
+$("#copy").onclick=function(){var t=exportText();try{navigator.clipboard.writeText(t).then(function(){$("#copymsg").textContent="Copied."},function(){$("#copymsg").textContent="Copy was blocked here."})}catch(e){$("#copymsg").textContent="Copy was blocked here."}};
+
+var saved=lsGet("ghub:"+today);if(saved&&saved.s)state=saved;if(state.t0)$("#clk").textContent="Clock running";tick();
+(function(){try{var cut=Date.now()-183*86400000;for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var dt=new Date(k.slice(5)+"T00:00:00").getTime();if(dt<cut)localStorage.removeItem(k)}}}catch(e){}})();
+render();yesterday();renderBoard();renderMap();renderArch();renderMCharts();
+
+try{setSave("Saved in this browser")}catch(e){}
+
+/* ---- standalone additions ---- */
+(function(){
+  function tv(id,sym){var el=document.getElementById(id);if(!el)return;var sc=document.createElement("script");sc.type="text/javascript";sc.async=true;sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";sc.text=JSON.stringify({autosize:true,symbol:sym,interval:"D",timezone:"Australia/Perth",theme:"light",style:"1",locale:"en",allow_symbol_change:true,calendar:false,hide_side_toolbar:false,support_host:"https://www.tradingview.com"});el.parentNode.appendChild(sc)}
+  tv("tv1","OANDA:XAUUSD");tv("tv2","TVC:DXY");
+  var msg=function(t){var m=document.getElementById("impmsg");if(m)m.textContent=t};
+  function iso(v){v=String(v).trim().replace(/"/g,"");if(/^\d{9,11}$/.test(v)){return new Date(+v*1000).toISOString().slice(0,10)}var d=new Date(v);return isNaN(d)?null:d.toISOString().slice(0,10)}
+  function parseCsv(t){var L=t.split(/\r?\n/).filter(Boolean);if(L.length<2)return[];var hd=L[0].split(",").map(function(x){return x.replace(/"/g,"").trim().toLowerCase()});var di=hd.findIndex(function(x){return /^(date|time)/.test(x)});var ci=hd.findIndex(function(x){return x==="close"||x==="close price"});if(ci<0)ci=hd.findIndex(function(x){return /^close/.test(x)});if(di<0||ci<0)return[];var o=[];L.slice(1).forEach(function(r){var c=r.split(",");var d=iso(c[di]),v=parseFloat(String(c[ci]).replace(/[",]/g,""));if(d&&isFinite(v))o.push([TS(d),v])});o.sort(function(a,b){return a[0]-b[0]});return o}
+  function bind(id,key){var f=document.getElementById(id);if(!f)return;f.onchange=function(){var file=f.files[0];if(!file)return;var r=new FileReader();r.onload=function(){var p=parseCsv(String(r.result));if(!p.length){msg("Could not find Date and Close columns in that file.");return}IMP[key]=p;impSave();msg("Loaded "+p.length+" days for "+(key==="xau"?"gold":"DXY"));renderMCharts()};r.readAsText(file)}}
+  bind("f-xau","xau");bind("f-dxy","dxy");
+  var cl=document.getElementById("imp-clear");if(cl)cl.onclick=function(){IMP.xau=[];IMP.dxy=[];impSave();msg("Cleared");renderMCharts()};
+  var px=document.getElementById("pxy");try{px.value=localStorage.getItem("ghub:pxy")||""}catch(e){}
+  var yl=document.getElementById("yload");
+  function yget(base,sym){var u="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?range=1y&interval=1d";var url=base?base.replace(/\/?$/,"/")+"?url="+encodeURIComponent(u):u;return fetch(url).then(function(r){return r.json()}).then(function(j){var c=j.chart.result[0];var ts=c.timestamp,cl=c.indicators.quote[0].close,o=[];ts.forEach(function(t,i){if(cl[i]!=null)o.push([TS(new Date(t*1000).toISOString().slice(0,10)),cl[i]])});return o})}
+  if(yl)yl.onclick=function(){var base=px.value.trim();try{localStorage.setItem("ghub:pxy",base)}catch(e){}msg("Loading...");Promise.all([yget(base,"XAUUSD=X"),yget(base,"DX-Y.NYB")]).then(function(r){IMP.xau=r[0];IMP.dxy=r[1];impSave();msg("Loaded "+r[0].length+" gold and "+r[1].length+" DXY days");renderMCharts()}).catch(function(){msg("Yahoo did not load. Use the CSV import instead.")})};
+  /* CFTC live history: same data the cftc.gov Commitments of Traders pages use */
+  var cu="https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$limit=160&$order=report_date_as_yyyy_mm_dd%20DESC&$select=report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all";
+  try{fetch(cu).then(function(r){return r.json()}).then(function(rows){if(!rows||!rows.length)return;DATA.mm=rows.map(function(r){var l=+r.m_money_positions_long_all,sh=+r.m_money_positions_short_all;return [r.report_date_as_yyyy_mm_dd.slice(0,10),l-sh,l,sh]});renderMCharts()}).catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
