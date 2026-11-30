@@ -116,10 +116,16 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clocks{display:flex;gap:10px}
+.ck{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:3px 12px;min-width:120px}
+.ck b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
+.ckl{font-size:10px;letter-spacing:.08em;color:var(--muted,#888)}
+.ckd{font-size:11px;color:var(--muted,#888)}
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in"><div><div class="brand">GOLD <span>DESK</span></div><div class="btag">Daily briefing: data, Fed, yields, dollar, gold</div></div>
+<div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
 <nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#routine">Routine</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
 <p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
@@ -130,8 +136,8 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 <div class="kpis" id="kpis"></div>
 <h2 id="live">Live gold and dollar</h2>
 <div class="tvgrid">
-<div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="height:640px;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
-<div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="height:640px;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
+<div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
+<div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
 </div>
 <details class="card" id="impwrap"><summary><b>Daily history for the charts below and for backtesting</b></summary>
 <p class="note">Option 1: export daily data and load it here. In TradingView (Premium) open the chart, use Export chart data, choose CSV. On Yahoo Finance open the symbol (XAUUSD=X, DX-Y.NYB), Historical Data, Download. The file needs a date column and a Close column. It stays in this browser only.</p>
@@ -335,7 +341,7 @@ function drawChart(host,cfg){
   var evl=h("ul",{"class":"evl"});card.appendChild(evl);
   var cur=cfg.range==null?90:cfg.range;
   if(cfg.ranges){var seg=h("div",{"class":"seg"});[["1M",30],["3M",90],["All",0]].forEach(function(o){var b=h("button",{text:o[0],"class":o[1]===cur?"on":""});b.onclick=function(){cur=o[1];[].forEach.call(seg.children,function(x){x.className=""});b.className="on";render()};seg.appendChild(b)});head.appendChild(seg)}
-  var svg=null,W=640,H=cfg.H||250,L=52,R=16,T=16,B=26;
+  var svg=null,W=640,H=380,L=52,R=16,T=16,B=26;
   function render(){
     if(svg&&svg.parentNode)svg.parentNode.removeChild(svg);evl.textContent="";
     svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});wrapb.insertBefore(svg,tip);
@@ -386,7 +392,7 @@ function drawChart(host,cfg){
 function drawBars(host,cfg){
   host.textContent="";var card=h("div",{"class":"chartcard"});host.appendChild(card);
   card.appendChild(h("b",{text:cfg.title}));if(cfg.sub)card.appendChild(h("div",{"class":"note",text:cfg.sub}));
-  var W=640,H=210,L=20,R=20,T=24,B=34,n=cfg.items.length;var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});card.appendChild(svg);
+  var W=640,H=380,L=20,R=20,T=24,B=34,n=cfg.items.length;var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});card.appendChild(svg);
   var vs=cfg.items.map(function(i){return i.v}),hi=Math.max.apply(null,vs.concat([0])),lo=Math.min.apply(null,vs.concat([0]));if(hi===lo)hi=lo+1;
   function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}var bw=Math.min(90,(W-L-R)/n*.6);
   svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:"currentColor","stroke-opacity":".4"}));
@@ -432,10 +438,10 @@ function renderMCharts(){
   var box=$("#mcharts");box.textContent="";
   function slot(){var d=h("div");box.appendChild(d);return d}
   var gx=IMP.xau.length>0,dx=IMP.dxy.length>0;
-  drawChart(slot(),{title:"Gold, XAUUSD spot",sub:gx?"XAUUSD daily close, from your imported file":"Levels reported in news on the dates shown, not daily closes. Import daily closes above for the full history.",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:!gx}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},ranges:gx,range:gx?180:0,H:380});
-  drawChart(slot(),{title:"Dollar performance",sub:dx?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:dx?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS,H:380});
-  drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS,H:380});
-  drawChart(slot(),{title:"Gold managed money net long, CFTC",sub:"Weekly positions of speculators in COMEX gold futures",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true,H:380});
+  drawChart(slot(),{title:"Gold, XAUUSD spot",sub:gx?"XAUUSD daily close, from your imported file":"Levels reported in news on the dates shown, not daily closes. Import daily closes above for the full history.",series:[{name:"Gold",color:"#ba7517",pts:goldPts(),dots:!gx}],yfmt:function(v){return "$"+Math.round(v).toLocaleString()},ranges:gx,range:gx?180:0});
+  drawChart(slot(),{title:"Dollar performance",sub:dx?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:dx?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
+  drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS});
+  drawChart(slot(),{title:"Gold managed money net long, CFTC",sub:"Weekly positions of speculators in COMEX gold futures",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true});
 }
 function revealPanel(S,ss){
   var o=S.out,box=h("div",{"class":"rleft"});
@@ -681,6 +687,20 @@ try{setSave("Saved in this browser")}catch(e){}
   /* CFTC live history: same data the cftc.gov Commitments of Traders pages use */
   var cu="https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$limit=160&$order=report_date_as_yyyy_mm_dd%20DESC&$select=report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all";
   try{fetch(cu).then(function(r){return r.json()}).then(function(rows){if(!rows||!rows.length)return;DATA.mm=rows.map(function(r){var l=+r.m_money_positions_long_all,sh=+r.m_money_positions_short_all;return [r.report_date_as_yyyy_mm_dd.slice(0,10),l-sh,l,sh]});renderMCharts()}).catch(function(){})}catch(e){}
+})();
+
+(function(){
+  function fmt(tz,o){return new Date().toLocaleString("en-GB",Object.assign({timeZone:tz},o))}
+  function tickC(){
+    var tzs=[["per","Australia/Perth"],["ny","America/New_York"]];
+    tzs.forEach(function(z){
+      var t=document.getElementById("ck-"+z[0]),d=document.getElementById("ckd-"+z[0]);if(!t)return;
+      t.textContent=fmt(z[1],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+      var zn=new Date().toLocaleTimeString("en-US",{timeZone:z[1],timeZoneName:"short"}).split(" ").pop();
+      d.textContent=fmt(z[1],{weekday:"short",day:"numeric",month:"short"})+" "+zn;
+    });
+  }
+  tickC();setInterval(tickC,1000);
 })();
 </script>
 </body>
