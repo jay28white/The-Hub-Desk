@@ -174,7 +174,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <body>
 <header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
-<nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#feed">Critical websites</a><a href="#routine">Routine - The daily read</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
+<nav><a href="#kpis">Overview</a><a href="#feed">Critical websites</a><a href="#routine">Routine - The daily read</a><a href="#feedread">Feed what you read</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
 <p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
@@ -182,23 +182,6 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div id="stale"></div>
 <div id="yday"></div>
 <div class="kpis" id="kpis"></div>
-<h2 id="live">Live gold and dollar</h2>
-<div class="tvgrid">
-<div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
-<div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
-<aside class="card evp"><div class="evp-in"><b>Upcoming events</b><div class="note" style="margin:2px 0 8px">Perth and New York times</div><div id="evlist"></div></div></aside>
-</div>
-<details class="card" id="impwrap"><summary><b>Daily history for the charts below and for backtesting</b></summary>
-<p class="note">Option 1: export daily data and load it here. In TradingView (Premium) open the chart, use Export chart data, choose CSV. On Yahoo Finance open the symbol (XAUUSD=X, DX-Y.NYB), Historical Data, Download. The file needs a date column and a Close column. It stays in this browser only.</p>
-<div class="row"><label>Gold CSV <input type="file" id="f-xau" accept=".csv,text/csv"></label><label>Dollar (DXY) CSV <input type="file" id="f-dxy" accept=".csv,text/csv"></label><button id="imp-clear">Clear imported</button></div>
-<p class="note">Option 2: load straight from Yahoo Finance. Yahoo blocks direct browser requests, so this needs a free relay (a Cloudflare Worker, code in worker.js). Paste its address, then press Load.</p>
-<div class="row"><input type="text" id="pxy" placeholder="https://your-relay.workers.dev/" style="min-width:260px"><button id="yload">Load from Yahoo</button><span class="chip" id="impmsg"></span></div>
-</details>
-<h2 id="charts">Market charts</h2>
-<div class="cgrid" id="mcharts"></div>
-<h2>Today versus the previous reading</h2>
-<div class="card tbl" id="board"></div>
-
 <svg class="flow" id="flow" viewBox="0 0 680 230" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
 <p class="note" style="text-align:center;margin-top:0">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p>
 
@@ -220,7 +203,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <h2 id="perf">How was my read to feed section today</h2>
 <div class="card" id="perfwrap"></div>
 
-<h2 id="calendar">Calendar: this week and next</h2>
+<h2 id="calendar">Calendar: This week and next week</h2>
 <div class="card tbl"><table>
 <tr><th>Date (Perth)</th><th>Event</th></tr>
 <tr><td>Tue 1 Dec, 4:30 am</td><td>COT report (delayed from Friday), CFTC</td></tr>
@@ -234,7 +217,24 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <tr><td>Tue 15 Dec, 9:30 pm</td><td>November PPI, BLS</td></tr>
 </table></div>
 
-<h2 id="archive">Archive for backtesting (kept 6 months)</h2>
+<h2 id="live">Live gold and dollar charts</h2>
+<div class="tvgrid">
+<div class="card"><b>XAUUSD spot gold</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv1" style="height:100%"></div></div></div>
+<div class="card"><b>US Dollar Index (DXY)</b><div class="tradingview-widget-container" style="aspect-ratio:640/380;width:100%;margin-top:6px"><div class="tradingview-widget-container__widget" id="tv2" style="height:100%"></div></div></div>
+<aside class="card evp"><div class="evp-in"><b>Upcoming events</b><div class="note" style="margin:2px 0 8px">Perth and New York times</div><div id="evlist"></div></div></aside>
+</div>
+<details class="card" id="impwrap"><summary><b>Daily history for the charts below and for backtesting</b></summary>
+<p class="note">Option 1: export daily data and load it here. In TradingView (Premium) open the chart, use Export chart data, choose CSV. On Yahoo Finance open the symbol (XAUUSD=X, DX-Y.NYB), Historical Data, Download. The file needs a date column and a Close column. It stays in this browser only.</p>
+<div class="row"><label>Gold CSV <input type="file" id="f-xau" accept=".csv,text/csv"></label><label>Dollar (DXY) CSV <input type="file" id="f-dxy" accept=".csv,text/csv"></label><button id="imp-clear">Clear imported</button></div>
+<p class="note">Option 2: load straight from Yahoo Finance. Yahoo blocks direct browser requests, so this needs a free relay (a Cloudflare Worker, code in worker.js). Paste its address, then press Load.</p>
+<div class="row"><input type="text" id="pxy" placeholder="https://your-relay.workers.dev/" style="min-width:260px"><button id="yload">Load from Yahoo</button><span class="chip" id="impmsg"></span></div>
+</details>
+<h2 id="charts">Market charts</h2>
+<div class="cgrid" id="mcharts"></div>
+<h2>Today versus the previous reading</h2>
+<div class="card tbl" id="board"></div>
+
+<h2 id="archive">Archives - for backtesting (kept 6 months)</h2>
 <div class="card" id="arch"></div>
 <h2 id="journal">Your journal</h2>
 <div class="card">
