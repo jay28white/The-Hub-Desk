@@ -160,12 +160,21 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 .ftile .fr{font-size:13px;margin:4px 0}
 .fbe{border-top:1px solid var(--line);padding:8px 0;font-size:14px;white-space:pre-wrap}
 .fbe small{display:block;color:var(--mute)}
+.pgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.pgrid{grid-template-columns:1fr}}
+.hm{display:grid;gap:2px;align-items:center;font-size:11px}
+.hm .c{height:18px;border-radius:3px;background:var(--graybg)}
+.hm .rl{font-size:12px;white-space:nowrap;padding-right:6px}
+.wk{margin:8px 0;font-size:14px}
+.wk .bar2{height:8px;border-radius:4px;background:var(--graybg);margin-top:3px}
+.wk .bar2 i{display:block;height:8px;border-radius:4px;background:#e0603a}
+.pk{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
-<nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#feed">The feed</a><a href="#routine">Routine - The daily read</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
+<nav><a href="#kpis">Overview</a><a href="#charts">Charts</a><a href="#feed">Critical websites</a><a href="#routine">Routine - The daily read</a><a href="#calendar">Calendar</a><a href="#archive">Archive</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
 <p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
@@ -193,7 +202,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <svg class="flow" id="flow" viewBox="0 0 680 230" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
 <p class="note" style="text-align:center;margin-top:0">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p>
 
-<h2 id="feed">The feed</h2>
+<h2 id="feed">Critical websites</h2>
 <div class="card" id="feedwrap">
 <div class="note" style="margin:0 0 8px">The five sites that feed the dollar and gold. A green border means you have finished that read today.</div>
 <div class="feedgrid" id="feedgrid"></div>
@@ -205,7 +214,11 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </div>
 <h2 id="routine">Routine - The daily read</h2>
 <details open class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
+<h2 id="feedread">Feed what you read</h2>
 <div id="sessions"></div>
+
+<h2 id="perf">How was my read to feed section today</h2>
+<div class="card" id="perfwrap"></div>
 
 <h2 id="calendar">Calendar: this week and next</h2>
 <div class="card tbl"><table>
@@ -559,6 +572,54 @@ function renderFeed(){
   if(sv)sv.onclick=function(){var t=ta.value.trim();if(!t){m.textContent="Write something first.";return}var a=fbGet();a.push({d:new Date().toLocaleString("en-GB",{timeZone:"Australia/Perth",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" Perth",t:t});try{localStorage.setItem("ghub:fb",JSON.stringify(a))}catch(e){}ta.value="";m.textContent="Saved.";renderFeed()};
   if(cp)cp.onclick=function(){var t=fbGet().map(function(e){return e.d+"\n"+e.t}).join("\n\n");if(!t){m.textContent="Nothing saved yet.";return}try{navigator.clipboard.writeText(t).then(function(){m.textContent="Copied."},function(){m.textContent="Copy was blocked."})}catch(e){m.textContent="Copy was blocked."}};
 })();
+
+function perfData(){
+  var ym=today.slice(0,7),days=[];
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ghub:"+ym+"-")===0&&k.slice(5)!==today){var v=lsGet(k);if(v&&v.s)days.push([k.slice(5),v])}}}catch(e){}
+  days.push([today,state]);days.sort(function(a,b){return a[0]<b[0]?-1:1});
+  var out=[];
+  days.forEach(function(x){var vs={},any=false;SESSIONS.forEach(function(S){var e=x[1].s&&x[1].s[S.id];if(e&&e.revealed&&e.text){var j=judge(S,e);vs[S.id]=j;any=true}});if(any)out.push({d:x[0],vs:vs})});
+  return out}
+var VCOL={3:"#1d9e75",2:"#d49a2a",1:"#e0603a"};
+function renderPerf(){
+  var box=document.getElementById("perfwrap");if(!box)return;box.textContent="";
+  var D=perfData(),ym=today.slice(0,7),y=+ym.slice(0,4),mo=+ym.slice(5),nd=new Date(y,mo,0).getDate();
+  var mname=new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  var cnt={1:0,2:0,3:0},tot=0,sc=0,per={};SESSIONS.forEach(function(S){per[S.id]={n:0,s:0,miss:{}}});
+  D.forEach(function(r){SESSIONS.forEach(function(S){var j=r.vs[S.id];if(!j)return;cnt[j.v]++;tot++;var pts=j.v===3?100:(j.v===2?60:20);sc+=pts;var q=per[S.id];q.n++;q.s+=pts;j.miss.forEach(function(m){q.miss[m[0]]=q.miss[m[0]]||{n:0,hint:m[2]};q.miss[m[0]].n++})})});
+  box.appendChild(h("div",{"class":"note",style:"margin:0 0 6px",text:"Month: "+mname+". Every submitted take is scored against the site's key points (see Routine). Only this month is shown."}));
+  if(!tot){box.appendChild(h("p",{text:"No reads submitted yet this month. Submit a take in the routine and this section fills in."}));return}
+  var pk=h("div",{"class":"pk"});
+  [["Days read",D.length],["Reads scored",tot],["Great",cnt[3]],["Good, missing points",cnt[2]],["Read again",cnt[1]],["Average score",Math.round(sc/tot)+"%"]].forEach(function(c){pk.appendChild(h("span",{"class":"chip",text:c[0]+": "+c[1]}))});
+  box.appendChild(pk);
+  var grid=h("div",{"class":"pgrid"}),left=h("div"),right=h("div");grid.appendChild(left);grid.appendChild(right);box.appendChild(grid);
+  // stacked bars per day
+  var W=640,H=380,Lm=40,R=12,T=16,B=30,bw=(W-Lm-R)/nd;
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Daily read performance"});
+  var N=SESSIONS.length;function Y(v){return T+(N-v)/N*(H-T-B)}
+  for(var g=0;g<=N;g++){svg.appendChild(svgEl("line",{x1:Lm,x2:W-R,y1:Y(g),y2:Y(g),stroke:"currentColor","stroke-opacity":".12"}));var tx=svgEl("text",{x:Lm-6,y:Y(g)+4,"text-anchor":"end","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent=g;svg.appendChild(tx)}
+  for(var d=1;d<=nd;d++){if(d===1||d%5===0||d===nd){var t=svgEl("text",{x:Lm+(d-.5)*bw,y:H-10,"text-anchor":"middle","font-size":11,fill:"currentColor","fill-opacity":".65"});t.textContent=d;svg.appendChild(t)}}
+  D.forEach(function(r){var di=+r.d.slice(8),c={1:0,2:0,3:0};SESSIONS.forEach(function(S){var j=r.vs[S.id];if(j)c[j.v]++});
+    var base=0;[3,2,1].forEach(function(v){if(!c[v])return;var y1=Y(base+c[v]),y0=Y(base);var rc=svgEl("rect",{x:Lm+(di-1)*bw+bw*.12,y:y1,width:bw*.76,height:y0-y1,fill:VCOL[v]});var ti=svgEl("title",{});ti.textContent=r.d+": "+c[v]+" "+({3:"great",2:"good but missing points",1:"read again"}[v]);rc.appendChild(ti);svg.appendChild(rc);base+=c[v]})});
+  var card=h("div",{"class":"chartcard"});card.appendChild(h("div",{},[h("b",{text:"Daily read performance"}),h("div",{"class":"note",text:"Each bar is one day: how many of the six sessions scored great, good or read again."})]));
+  var wb=h("div",{"class":"ch-b"});wb.appendChild(svg);card.appendChild(wb);
+  card.appendChild(h("div",{"class":"leg"},[h("span",{},[h("i",{style:"background:"+VCOL[3]}),"Great"]),h("span",{},[h("i",{style:"background:"+VCOL[2]}),"Good, missing points"]),h("span",{},[h("i",{style:"background:"+VCOL[1]}),"Read again"])]));
+  left.appendChild(card);
+  // heatmap
+  var hm=h("div",{"class":"hm",style:"grid-template-columns:150px repeat("+nd+",minmax(0,1fr))"});
+  SESSIONS.forEach(function(S){var q=per[S.id];hm.appendChild(h("div",{"class":"rl",text:S.box+(q.n?" ("+Math.round(q.s/q.n)+"%)":"")}));
+    for(var d=1;d<=nd;d++){var ds=ym+"-"+(d<10?"0"+d:d),rec=null;D.forEach(function(r){if(r.d===ds)rec=r});var j=rec&&rec.vs[S.id];var c=h("div",{"class":"c",title:ds+(j?": "+({3:"great",2:"good, missing points",1:"read again"}[j.v]):": no read")});if(j)c.style.background=VCOL[j.v];hm.appendChild(c)}});
+  right.appendChild(h("h3",{text:"Every read, by source and day",style:"margin-top:0"}));
+  right.appendChild(h("div",{"class":"note",text:"The percentage is that source's average score this month."}));
+  right.appendChild(hm);
+  // weak spots
+  var ws=[];SESSIONS.forEach(function(S){var q=per[S.id];Object.keys(q.miss).forEach(function(l){ws.push({src:S.box.replace(/^\d /,""),l:l,n:q.miss[l].n,of:q.n,hint:q.miss[l].hint})})});
+  ws.sort(function(a,b){return b.n/b.of-a.n/a.of||b.n-a.n});
+  right.appendChild(h("h3",{text:"Where you are missing or not understanding the read"}));
+  if(!ws.length){right.appendChild(h("p",{text:"No gaps found: every key point was covered in the reads scored so far."}))}
+  ws.slice(0,8).forEach(function(w){var pc=Math.round(w.n/w.of*100);var e=h("div",{"class":"wk"},[h("b",{text:w.src+": "+w.l}),h("span",{text:"  missed in "+w.n+" of "+w.of+" reads"}),h("div",{"class":"note",text:w.hint})]);var b=h("div",{"class":"bar2"},[h("i",{style:"width:"+pc+"%"})]);e.appendChild(b);right.appendChild(e)});
+  right.appendChild(h("p",{"class":"note",text:"Scores come from the keyword comparison, so a low score can mean you used different words. Treat repeated gaps as the signal."}));
+}
 function revealPanel(S,ss){
   var o=S.out,box=h("div",{"class":"rleft"});
   if(!S.wrap&&S.fields){box.appendChild(h("p",{"class":"note",text:"Your numbers: "+S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+" "+(ss.k[f.id]||"-")}).join("; ")+". Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
@@ -660,7 +721,7 @@ function render(scrollTo){
   SESSIONS.forEach(function(S,i){root.appendChild(buildSession(S,i))});
   var n=doneCount(state);if(n===SESSIONS.length&&state.t0&&!state.t1){state.t1=Date.now();save()}tick();
   if(n===SESSIONS.length){root.appendChild(h("div",{"class":"card",style:"border-color:var(--teal)"},[h("h3",{text:"Day complete: "+today,style:"margin-top:0"}),h("p",{text:"All six sessions are saved to your journal. Come back tomorrow, reload for the new scan, and compare your call with what actually happened."})]))}
-  renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();if(typeof renderFeed==="function")renderFeed();
+  renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();if(typeof renderFeed==="function")renderFeed();if(typeof renderPerf==="function")renderPerf();
   if(scrollTo){var nxt=null;for(var i=0;i<SESSIONS.length;i++){if(SESSIONS[i].id===scrollTo){nxt=i}}
     var target=document.getElementById("s-"+scrollTo);if(target){var rv=target.querySelector(".reveal");if(rv)rv.scrollIntoView({behavior:"smooth",block:"start"})}}
 }
@@ -777,7 +838,7 @@ $("#copy").onclick=function(){var t=exportText();try{navigator.clipboard.writeTe
 
 var saved=lsGet("ghub:"+today);if(saved&&saved.s)state=saved;if(state.t0)$("#clk").textContent="Clock running";tick();
 (function(){try{var cut=Date.now()-183*86400000;for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var dt=new Date(k.slice(5)+"T00:00:00").getTime();if(dt<cut)localStorage.removeItem(k)}}}catch(e){}})();
-render();yesterday();renderBoard();renderMap();renderFeed();renderArch();renderMCharts();
+render();yesterday();renderBoard();renderMap();renderFeed();renderPerf();renderArch();renderMCharts();
 
 try{setSave("Saved in this browser")}catch(e){}
 
