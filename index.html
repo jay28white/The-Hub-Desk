@@ -183,7 +183,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="wrap">
 <p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
-<div class="row" style="margin:0 0 6px"><button id="clk">Start the clock</button><span class="chip" id="c-clock"></span></div>
+<div class="row" style="margin:0 0 6px"><button id="clk">Start the clock</button><span class="chip" id="c-clock"></span><span class="chip">Fresh start daily: every read resets at midnight Perth time</span></div>
 <div id="stale"></div>
 <div id="yday"></div>
 <div class="kpis" id="kpis"></div>
@@ -334,7 +334,7 @@ function $(s,r){return (r||document).querySelector(s)}
 function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="class")e.className=attrs[k];else if(k.slice(0,2)==="on")e[k]=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
 function words(t){return (t||"").trim().split(/\s+/).filter(Boolean).length}
 function pad(n){return n<10?"0"+n:""+n}
-function dayKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dayKey(d){return d.toLocaleDateString("en-CA",{timeZone:"Australia/Perth"})}
 var today = dayKey(new Date());
 var state = {date:today, s:{}};
 var store = {col:null, ok:false};
@@ -946,6 +946,13 @@ try{setSave("Saved in this browser")}catch(e){}
   draw();setInterval(draw,30000);
   var rb=document.getElementById("refreshbtn");
   if(rb)rb.onclick=function(){rb.textContent="Refreshing...";var go=function(){location.reload()};try{fetch("data.js",{cache:"reload"}).then(go,go)}catch(e){go()}};
+})();
+
+(function(){
+  function check(){if(dayKey(new Date())!==today){try{save()}catch(e){}location.reload()}}
+  setInterval(check,30000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  window.addEventListener("focus",check);
 })();
 </script>
 </body>
