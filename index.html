@@ -187,6 +187,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 .sgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .sgrid.one{grid-template-columns:1fr}
 .critical{border:1px solid var(--line);border-left:5px solid #e02424;border-radius:10px;padding:10px 14px;margin-top:14px;background:var(--graybg)}
+.sigrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
 </style>
 </head>
 <body>
@@ -712,7 +713,7 @@ function criticalBlock(){
   return box}
 function revealPanel(S,ss){
   var o=S.out,box=h("div",{"class":"rleft"});
-  if(!S.wrap&&S.fields){box.appendChild(h("p",{"class":"note",text:"Your numbers: "+S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+" "+(ss.k[f.id]||"-")}).join("; ")+". Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
+  if(!S.wrap&&ss.sig){box.appendChild(h("p",{"class":"note",text:"Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
   if(S.wrap){var c={bear:0,neutral:0,bull:0};SESSIONS.forEach(function(X){if(!X.wrap){var v=sess(X.id).sig;if(v)c[v]++}});var sc=c.bull-c.bear;var lean=sc<=-2?"leans bearish for gold":(sc>=2?"leans bullish for gold":"is mixed");
     box.appendChild(h("div",{"class":"banner",style:"background:var(--purplebg);color:var(--purple)",text:"Your five readings: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish. Your composite "+lean+". This tallies your own judgement, it is not a forecast. Compare it with what the market does."}))}
   box.appendChild(h("h3",{text:"How it usually moves the dollar and gold"}));
@@ -731,7 +732,6 @@ function buildSession(S,i){
   var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
   card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[S.n+". "+S.title,h("span",{"class":"stamp",text:ss.updatedAt?"(updated "+stampTxt(ss.updatedAt)+")":"(not read yet today)"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
-  if(LATEST[S.id])card.appendChild(h("div",{"class":"latest",text:LATEST[S.id]}));
   var disabled=ss.revealed;
   var sgrid=h("div",{"class":"sgrid"+(S.wrap?" one":"")}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
   L.appendChild(h("h3",{"class":"colh",text:"Read"}));L.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
@@ -748,8 +748,6 @@ function buildSession(S,i){
     var extra=S.links.filter(function(_,i){return go.indexOf(i)<0});
     if(extra.length){var det=h("details",{},[h("summary",{text:"More sources (optional, skip if short of time)"})]);var lk2=h("div",{"class":"links"});extra.forEach(function(l){lk2.appendChild(mkLink(l))});det.appendChild(lk2);L.appendChild(det)}
   }
-  var srcn=SRCMAP[S.id];
-  if(srcn){var rows=BOARD.filter(function(b){return b.src===srcn});if(rows.length){L.appendChild(h("p",{"class":"note",style:"margin-top:8px",text:"Last scan: "+rows.map(function(b){return b.m+" "+fmt(b.v,b.u)+" ("+b.vd+")"+(b.p!=null?", previous "+fmt(b.p,b.u)+" ("+b.pd+")":"")}).join("; ")+"."}))}}
   if(S.wrap){
     L.appendChild(h("p",{"class":"note",text:"Use your own charting site for these three numbers (none of the five sites publishes them)."}));
     ss.f=ss.f||{dxy:"",real:"",gold:"",pd:"",pg:""};
@@ -767,30 +765,17 @@ function buildSession(S,i){
       g2.appendChild(h("div",{},[h("label",{"class":"l",text:f[1]}),sel]))});
     L.appendChild(g2);
   }
-  if(!S.wrap){
-    ss.k=ss.k||{};
-    L.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Capture only these numbers. The rest of the page can wait."}));
-    var kg=h("div",{"class":"grid3"});
-    S.fields.forEach(function(f){var el;
-      if(f.type==="sel"){el=h("select",{},[h("option",{value:"",text:"Choose..."})].concat(f.opts.map(function(o){return h("option",{value:o,text:o})})));el.value=ss.k[f.id]||"";el.addEventListener("change",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
-      else{el=h("input",{type:"text",inputmode:f.type==="num"?"decimal":"text",value:ss.k[f.id]||""});el.addEventListener("input",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
-      el.disabled=disabled;
-      kg.appendChild(h("div",{},[h("label",{"class":"l",text:f.label}),el,h("div",{"class":"note",text:f.hint})]))});
-    L.appendChild(kg);
-    var sg=h("select",{},[["","Choose..."],["bear","Bearish for gold"],["neutral","Neutral"],["bull","Bullish for gold"]].map(function(o){return h("option",{value:o[0],text:o[1]})}));sg.value=ss.sig||"";sg.disabled=disabled;sg.addEventListener("change",function(){ss.sig=sg.value;save();refreshBtn()});
-    L.appendChild(h("div",{style:"margin-top:10px;max-width:260px"},[h("label",{"class":"l",text:"Your read of this source for gold"}),sg]));
-    L.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Question for your summary: "+S.q}));
-  }else{
+  if(S.wrap){
     L.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
     var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});L.appendChild(ul);
   }
-  Rr.appendChild(h("h3",{"class":"colh",text:"Feed"}));Rr.appendChild(h("div",{"class":"step",text:"STEP 2: WRITE UP WHAT YOU READ AND YOUR UNDERSTANDING OF IT (any length, about 3 minutes)"}));
+  Rr.appendChild(h("h3",{"class":"colh",text:"Feed"}));Rr.appendChild(h("div",{"class":"step",text:"STEP 2: WRITE UP WHAT YOU READ AND YOUR UNDERSTANDING OF IT (any length, about 3 minutes)"}));if(!S.wrap&&S.q)Rr.appendChild(h("div",{"class":"note",style:"margin:4px 0 6px",text:"Think about: "+S.q}));
   var ta=h("textarea",{placeholder:"My take: what did I read, what stood out, and what does it mean for the dollar and gold? Write it in your own words."});ta.value=ss.text||"";ta.disabled=disabled;
   var meter=h("div",{"class":"meter"});var mw=h("span"),mh=h("span");meter.appendChild(mw);meter.appendChild(mh);
   var btn=h("button",{"class":"pri",text:"Submit my take"});
   function ready(){
     var okW=words(ta.value)>=minw, okR;
-    if(S.wrap){okR=!!(ss.f.dxy&&ss.f.real&&ss.f.gold&&ss.f.pd&&ss.f.pg)}else{okR=!!ss.sig&&S.fields.every(function(f){return ss.k[f.id]})}
+    if(S.wrap){okR=!!(ss.f.dxy&&ss.f.real&&ss.f.gold&&ss.f.pd&&ss.f.pg)}else{okR=true}
     return {okW:okW,okR:okR}}
   function paint(){var r=ready(),w=words(ta.value);
     mw.textContent=w+(w===1?" word":" words");mw.className=r.okW?"ok":"";
@@ -800,6 +785,7 @@ function buildSession(S,i){
   window["__paint_"+S.id]=paint;
   btn.onclick=function(){var r=ready();if(!(r.okW&&r.okR))return;ss.text=ta.value;ss.revealed=true;ss.revealedAt=Date.now();save();render(S.id)};
   Rr.appendChild(ta);Rr.appendChild(meter);
+  if(!S.wrap){var sr=h("div",{"class":"sigrow"});sr.appendChild(h("span",{"class":"l",text:"My read of this source for gold (optional):"}));var seg=h("div",{"class":"seg"});var SG=["bear","neutral","bull"];[["bear","Bearish"],["neutral","Neutral"],["bull","Bullish"]].forEach(function(o){var b=h("button",{text:o[1],"class":ss.sig===o[0]?"on":""});b.disabled=disabled;b.onclick=function(){ss.sig=ss.sig===o[0]?"":o[0];save();[].forEach.call(seg.children,function(x,k){x.className=(SG[k]===ss.sig)?"on":""});drawFlow();renderKpis()};seg.appendChild(b)});sr.appendChild(seg);Rr.appendChild(sr)}
   if(!disabled)Rr.appendChild(btn);
   paint();
   if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);if(S.wrap){Rr.appendChild(criticalBlock())}detail.classList.add("reveal");card.appendChild(detail)}
