@@ -175,12 +175,17 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 @media(max-width:1200px){.rgrid{grid-template-columns:1fr}.rgrid .feedgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.rgrid .feedgrid{grid-template-columns:1fr}}
 .stamp{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px;white-space:nowrap}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1000px){.sgrid{grid-template-columns:1fr}}
+.sgrid .cmp{grid-template-columns:1fr}
+.sgrid textarea{min-height:230px}
+.sgrid .vblock{margin-top:14px}
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
-<nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read</a><a href="#feed">Critical websites</a><a href="#feedread">Feed what you read</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
+<nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
 <p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
@@ -194,8 +199,8 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 
 <div class="rgrid">
 <div>
-<h2 id="routine">Routine - The daily read</h2>
-<details open class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
+<h2 id="routine">Routine - The daily read, tell me your feed <span class="stamp" id="st-routine"></span></h2>
+<details class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
 </div>
 <div>
 <h2 id="feed">Critical websites <span class="stamp" id="st-feed"></span></h2>
@@ -210,7 +215,6 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </div>
 </div>
 </div>
-<h2 id="feedread">Feed what you read <span class="stamp" id="st-feedread"></span></h2>
 <div id="sessions"></div>
 
 <h2 id="perf">How was my read to feed section today</h2>
@@ -353,7 +357,7 @@ function trackChanges(){SESSIONS.forEach(function(S){var e=state.s&&state.s[S.id
 function renderStamps(){
   var last=0;SESSIONS.forEach(function(S){var e=state.s&&state.s[S.id];if(e&&e.updatedAt&&e.updatedAt>last)last=e.updatedAt});
   var t=last?"(last updated "+stampTxt(last)+")":"(no reads yet today)";
-  ["st-feed","st-feedread"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=t});
+  ["st-feed","st-routine"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=t});
   var sc=(window.DATA&&DATA.snap&&DATA.snap.scanned)?"(data scanned "+DATA.snap.scanned+")":"";
   ["st-charts","st-board"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=sc});
 }
@@ -700,7 +704,8 @@ function buildSession(S,i){
   card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[S.n+". "+S.title,h("span",{"class":"stamp",text:ss.updatedAt?"(updated "+stampTxt(ss.updatedAt)+")":"(not read yet today)"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
   var disabled=ss.revealed;
-  card.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
+  var sgrid=h("div",{"class":"sgrid"}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
+  L.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
   if(S.links.length){
     function mkLink(l){
       var opened=ss.opened.indexOf(l[1])>=0;
@@ -710,47 +715,47 @@ function buildSession(S,i){
     var go=S.go||S.links.map(function(_,i){return i});
     var lk=h("div",{"class":"links"+(ss.revealed?" alldone":"")});
     go.forEach(function(i){lk.appendChild(mkLink(S.links[i]))});
-    card.appendChild(lk);
+    L.appendChild(lk);
     var extra=S.links.filter(function(_,i){return go.indexOf(i)<0});
-    if(extra.length){var det=h("details",{},[h("summary",{text:"More sources (optional, skip if short of time)"})]);var lk2=h("div",{"class":"links"});extra.forEach(function(l){lk2.appendChild(mkLink(l))});det.appendChild(lk2);card.appendChild(det)}
+    if(extra.length){var det=h("details",{},[h("summary",{text:"More sources (optional, skip if short of time)"})]);var lk2=h("div",{"class":"links"});extra.forEach(function(l){lk2.appendChild(mkLink(l))});det.appendChild(lk2);L.appendChild(det)}
   }
   var srcn=SRCMAP[S.id];
-  if(srcn){var rows=BOARD.filter(function(b){return b.src===srcn});if(rows.length){card.appendChild(h("p",{"class":"note",style:"margin-top:8px",text:"Last scan: "+rows.map(function(b){return b.m+" "+fmt(b.v,b.u)+" ("+b.vd+")"+(b.p!=null?", previous "+fmt(b.p,b.u)+" ("+b.pd+")":"")}).join("; ")+"."}))}}
+  if(srcn){var rows=BOARD.filter(function(b){return b.src===srcn});if(rows.length){L.appendChild(h("p",{"class":"note",style:"margin-top:8px",text:"Last scan: "+rows.map(function(b){return b.m+" "+fmt(b.v,b.u)+" ("+b.vd+")"+(b.p!=null?", previous "+fmt(b.p,b.u)+" ("+b.pd+")":"")}).join("; ")+"."}))}}
   if(S.wrap){
-    card.appendChild(h("p",{"class":"note",text:"Use your own charting site for these three numbers (none of the five sites publishes them)."}));
+    L.appendChild(h("p",{"class":"note",text:"Use your own charting site for these three numbers (none of the five sites publishes them)."}));
     ss.f=ss.f||{dxy:"",real:"",gold:"",pd:"",pg:""};
     var g3=h("div",{"class":"grid3"});
     [["dxy","Dollar Index (DXY)"],["real","10-yr real yield %"],["gold","Gold price (USD/oz)"]].forEach(function(f){
       var inp=h("input",{type:"text",inputmode:"decimal",value:ss.f[f[0]]||""});inp.disabled=disabled;
       inp.addEventListener("input",function(){ss.f[f[0]]=inp.value;save();refreshBtn()});
       g3.appendChild(h("div",{},[h("label",{"class":"l",text:f[1]}),inp]))});
-    card.appendChild(g3);
+    L.appendChild(g3);
     var g2=h("div",{"class":"grid3",style:"margin-top:8px"});
     [["pd","Your call: dollar next 24h"],["pg","Your call: gold next 24h"]].forEach(function(f){
       var sel=h("select",{},[["","Choose..."],["up","Up"],["flat","Flat"],["down","Down"]].map(function(o){var op=h("option",{value:o[0],text:o[1]});return op}));
       sel.value=ss.f[f[0]]||"";sel.disabled=disabled;
       sel.addEventListener("change",function(){ss.f[f[0]]=sel.value;save();refreshBtn()});
       g2.appendChild(h("div",{},[h("label",{"class":"l",text:f[1]}),sel]))});
-    card.appendChild(g2);
+    L.appendChild(g2);
   }
   if(!S.wrap){
     ss.k=ss.k||{};
-    card.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Capture only these numbers. The rest of the page can wait."}));
+    L.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Capture only these numbers. The rest of the page can wait."}));
     var kg=h("div",{"class":"grid3"});
     S.fields.forEach(function(f){var el;
       if(f.type==="sel"){el=h("select",{},[h("option",{value:"",text:"Choose..."})].concat(f.opts.map(function(o){return h("option",{value:o,text:o})})));el.value=ss.k[f.id]||"";el.addEventListener("change",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
       else{el=h("input",{type:"text",inputmode:f.type==="num"?"decimal":"text",value:ss.k[f.id]||""});el.addEventListener("input",function(){ss.k[f.id]=el.value;save();refreshBtn()})}
       el.disabled=disabled;
       kg.appendChild(h("div",{},[h("label",{"class":"l",text:f.label}),el,h("div",{"class":"note",text:f.hint})]))});
-    card.appendChild(kg);
+    L.appendChild(kg);
     var sg=h("select",{},[["","Choose..."],["bear","Bearish for gold"],["neutral","Neutral"],["bull","Bullish for gold"]].map(function(o){return h("option",{value:o[0],text:o[1]})}));sg.value=ss.sig||"";sg.disabled=disabled;sg.addEventListener("change",function(){ss.sig=sg.value;save();refreshBtn()});
-    card.appendChild(h("div",{style:"margin-top:10px;max-width:260px"},[h("label",{"class":"l",text:"Your read of this source for gold"}),sg]));
-    card.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Question for your summary: "+S.q}));
+    L.appendChild(h("div",{style:"margin-top:10px;max-width:260px"},[h("label",{"class":"l",text:"Your read of this source for gold"}),sg]));
+    L.appendChild(h("div",{"class":"note",style:"margin-top:10px",text:"Question for your summary: "+S.q}));
   }else{
-    card.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
-    var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});card.appendChild(ul);
+    L.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
+    var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});L.appendChild(ul);
   }
-  card.appendChild(h("div",{"class":"step",text:"STEP 2: YOUR TAKE ON THIS READING (any length, about 3 minutes)"}));
+  Rr.appendChild(h("div",{"class":"step",text:"STEP 2: YOUR TAKE ON THIS READING (any length, about 3 minutes)"}));
   var ta=h("textarea",{placeholder:"My take: what did I read, what stood out, and what does it mean for the dollar and gold? Write it in your own words."});ta.value=ss.text||"";ta.disabled=disabled;
   var meter=h("div",{"class":"meter"});var mw=h("span"),mh=h("span");meter.appendChild(mw);meter.appendChild(mh);
   var btn=h("button",{"class":"pri",text:"Submit my take"});
@@ -765,10 +770,10 @@ function buildSession(S,i){
   ta.addEventListener("input",function(){ss.text=ta.value;save();paint()});
   window["__paint_"+S.id]=paint;
   btn.onclick=function(){var r=ready();if(!(r.okW&&r.okR))return;ss.text=ta.value;ss.revealed=true;ss.revealedAt=Date.now();save();render(S.id)};
-  card.appendChild(ta);card.appendChild(meter);
-  if(!disabled)card.appendChild(btn);
+  Rr.appendChild(ta);Rr.appendChild(meter);
+  if(!disabled)Rr.appendChild(btn);
   paint();
-  if(ss.revealed){card.appendChild(revealPanel(S,ss))}
+  if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);detail.classList.add("reveal");card.appendChild(detail)}
   return card;
 }
 function refreshBtn(){SESSIONS.forEach(function(S){var f=window["__paint_"+S.id];if(f&&!sess(S.id).revealed)f()})}
