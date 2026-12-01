@@ -183,6 +183,10 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 .sess.done{border:2px solid var(--ok);border-left:6px solid var(--ok)}
 .sess.ready{border-left:6px solid var(--purple)}
 .sess .latest{font-size:13px;margin:4px 0 10px;color:var(--mute)}
+.colh{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.sgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.sgrid.one{grid-template-columns:1fr}
+.critical{border:1px solid var(--line);border-left:5px solid #e02424;border-radius:10px;padding:10px 14px;margin-top:14px;background:var(--graybg)}
 </style>
 </head>
 <body>
@@ -220,8 +224,6 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </div>
 
 
-<h2 id="perf">How was my read to feed section today</h2>
-<div class="card" id="perfwrap"></div>
 
 <h2 id="calendar">Calendar: This week and next week</h2>
 <div class="card tbl"><table>
@@ -312,7 +314,7 @@ var SESSIONS = [
      points:["Report of 17 Nov: managed money long 121,994 contracts, short 19,052, so net long about 102,900 (3 Nov was about 103,600, so roughly flat).","The older legacy view showed non-commercial net long of 166,132, down 23,975 on the week, so some selling had begun.","Positioning is a context tool, not a trigger. Very high net long means less fuel for further gains and more risk of a sharp drop; very low means selling may be exhausted. Readings near the middle tell you little.","The report lags: data is as of Tuesday and published Friday 3:30 pm ET. Because of a holiday, the report for 24 Nov positions is due Mon 30 Nov (Tue 1 Dec, 4:30 am Perth)."],
      table:[["Net long reading","Meaning","Risk for gold"],["Very high","Crowded","Sharper drop on bad news"],["Middle","Balanced","Little signal"],["Very low","Washed out","Less selling left"]],
      keys:[["managed money",/managed|money|speculat|hedge/i],["net long or short",/net|long|short/i],["change versus last week",/up|down|rose|fell|increase|decrease|higher|lower|change|flat/i],["crowded or not",/crowd|extreme|balanced|stretched|washed/i]] } },
- { id:"wrap", n:6, title:"Dollar and gold: connect it all", box:"6 Gold", wrap:true,
+ { id:"wrap", n:6, title:"Today's thoughts on: GOLD", box:"6 Gold", wrap:true,
    links:[],
    prompts:["Look up today's Dollar Index, 10-year real yield and gold price on your charting site and enter them below.","Trace the chain in your own words: what did each of the five sources say, and how do they push the dollar and gold?","Which link in the chain is doing the most work right now?","Make a call for the next 24 hours, and say what would change your mind."],
    out:{ head:"The chain in one line: hotter data, more hike bets, higher real yields, stronger dollar, weaker gold, unless a shock or the Fed's tone breaks the pattern.",
@@ -646,8 +648,8 @@ function perfData(){
   days.forEach(function(x){var vs={},any=false;SESSIONS.forEach(function(S){var e=x[1].s&&x[1].s[S.id];if(e&&e.revealed&&e.text){var j=judge(S,e);vs[S.id]=j;any=true}});if(any)out.push({d:x[0],vs:vs})});
   return out}
 var VCOL={3:"#1d9e75",2:"#d49a2a",1:"#e0603a"};
-function renderPerf(){
-  var box=document.getElementById("perfwrap");if(!box)return;box.textContent="";
+function renderPerf(host){
+  var box=host||document.getElementById("perfwrap");if(!box)return;box.textContent="";
   var D=perfData(),ym=today.slice(0,7),y=+ym.slice(0,4),mo=+ym.slice(5),nd=new Date(y,mo,0).getDate();
   var mname=new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"});
   var cnt={1:0,2:0,3:0},tot=0,sc=0,per={};SESSIONS.forEach(function(S){per[S.id]={n:0,s:0,miss:{}}});
@@ -685,6 +687,29 @@ function renderPerf(){
   ws.slice(0,8).forEach(function(w){var pc=Math.round(w.n/w.of*100);var e=h("div",{"class":"wk"},[h("b",{text:w.src+": "+w.l}),h("span",{text:"  missed in "+w.n+" of "+w.of+" reads"}),h("div",{"class":"note",text:w.hint})]);var b=h("div",{"class":"bar2"},[h("i",{style:"width:"+pc+"%"})]);e.appendChild(b);right.appendChild(e)});
   right.appendChild(h("p",{"class":"note",text:"Scores come from the keyword comparison, so a low score can mean you used different words. Treat repeated gaps as the signal."}));
 }
+
+function criticalBlock(){
+  var box=h("div",{"class":"critical"});box.appendChild(h("h3",{text:"Critical feedback",style:"margin-top:0"}));
+  var items=[],srcs=SESSIONS.filter(function(S){return !S.wrap}),done=[],undone=[],c={bear:0,neutral:0,bull:0},worst=null;
+  srcs.forEach(function(S){var e=sess(S.id);if(e.revealed&&e.text){done.push(S);var j=judge(S,e);if(!worst||j.v<worst.j.v)worst={S:S,j:j}}else undone.push(S);if(e.sig)c[e.sig]++});
+  items.push(["Coverage",done.length+" of 5 sources written up today."+(undone.length?" Not written up: "+undone.map(function(S){return S.box.replace(/^\d /,"")}).join(", ")+". A gold view built on missing reads is a guess.":" All five are in.")]);
+  if(worst){var m=worst.j.miss.map(function(k){return k[0]});items.push(["Weakest read",worst.S.box.replace(/^\d /,"")+" scored outcome "+worst.j.v+" of 3."+(m.length?" You left out: "+m.join("; ")+".":" Nothing obvious was missed, so check the numbers themselves, because the check only tests topics.")])}
+  var f=(sess("wrap").f)||{},lean=c.bull>c.bear?"up":(c.bear>c.bull?"down":"flat");
+  if(f.pg){
+    if(lean!=="flat"&&f.pg!=="flat"&&f.pg!==lean)items.push(["Your call fights your own reads","Your five reads lean "+(lean==="up"?"bullish":"bearish")+" for gold ("+c.bull+" up, "+c.bear+" down) but you called gold "+f.pg+". Either a read is wrong or you have a reason the reads do not capture. Write that reason in your take."]);
+    else if(lean==="flat")items.push(["Thin basis for the call","Your reads are tied or neutral ("+c.bull+" up, "+c.bear+" down, "+c.neutral+" neutral), yet you called gold "+f.pg+". Say what tips it."]);
+    if(f.pd&&f.pd==="up"&&f.pg==="up")items.push(["Dollar and gold both up","You called the dollar up and gold up. They usually move opposite. Name the shock that breaks the pattern, such as a geopolitical event or central bank buying."]);
+    if(f.pd&&f.pd==="down"&&f.pg==="down")items.push(["Dollar and gold both down","You called the dollar down and gold down. That cuts against the usual pattern, so explain what is pulling gold lower."]);
+  }else items.push(["No gold call yet","Fill in your dollar and gold calls above, so this desk can test them against what you read."]);
+  if(state.t0){var mins=Math.floor(((state.t1||Date.now())-state.t0)/60000);items.push(["Time",mins>TOTAL?"You took "+mins+" minutes against a "+TOTAL+" minute budget. Cut the optional reading before you cut the write-up.":"You used "+mins+" of "+TOTAL+" minutes."])}
+  else items.push(["Time","You did not run the clock, so there is no check on how long the read took."]);
+  var D=perfData(),gaps={},n=0,sc=0;D.forEach(function(r){SESSIONS.forEach(function(S){var j=r.vs[S.id];if(!j)return;n++;sc+=j.v===3?100:(j.v===2?60:20);j.miss.forEach(function(k){var key=S.box.replace(/^\d /,"")+": "+k[0];gaps[key]=(gaps[key]||0)+1})})});
+  var rec=Object.keys(gaps).filter(function(k){return gaps[k]>=2}).sort(function(a,b){return gaps[b]-gaps[a]}).slice(0,3);
+  if(D.length>=2)items.push(["This month","Average score "+Math.round(sc/n)+"% over "+D.length+" days."+(rec.length?" Recurring gaps: "+rec.map(function(k){return k+" ("+gaps[k]+" times)"}).join("; ")+". These are what you are not absorbing.":" No gap has repeated yet.")]);
+  else items.push(["This month","Not enough days yet for a trend. The monthly chart below fills in as you keep going."]);
+  var ul=h("ul",{"class":"miss"});items.forEach(function(it){ul.appendChild(h("li",{},[h("b",{text:it[0]+": "}),it[1]]))});box.appendChild(ul);
+  box.appendChild(h("h3",{text:"How my reads have gone this month"}));var host=h("div");box.appendChild(host);renderPerf(host);
+  return box}
 function revealPanel(S,ss){
   var o=S.out,box=h("div",{"class":"rleft"});
   if(!S.wrap&&S.fields){box.appendChild(h("p",{"class":"note",text:"Your numbers: "+S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+" "+(ss.k[f.id]||"-")}).join("; ")+". Your read: "+({bear:"bearish",neutral:"neutral",bull:"bullish"}[ss.sig]||"-")+" for gold."}))}
@@ -708,8 +733,8 @@ function buildSession(S,i){
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
   if(LATEST[S.id])card.appendChild(h("div",{"class":"latest",text:LATEST[S.id]}));
   var disabled=ss.revealed;
-  var sgrid=h("div",{"class":"sgrid"}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
-  L.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
+  var sgrid=h("div",{"class":"sgrid"+(S.wrap?" one":"")}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
+  L.appendChild(h("h3",{"class":"colh",text:"Read"}));L.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
   if(S.links.length){
     function mkLink(l){
       var opened=ss.opened.indexOf(l[1])>=0;
@@ -759,7 +784,7 @@ function buildSession(S,i){
     L.appendChild(h("div",{"class":"note",style:"margin-top:8px",text:"Think through:"}));
     var ul=h("ul",{"class":"q"});S.prompts.forEach(function(p){ul.appendChild(h("li",{text:p}))});L.appendChild(ul);
   }
-  Rr.appendChild(h("div",{"class":"step",text:"STEP 2: YOUR TAKE ON THIS READING (any length, about 3 minutes)"}));
+  Rr.appendChild(h("h3",{"class":"colh",text:"Feed"}));Rr.appendChild(h("div",{"class":"step",text:"STEP 2: WRITE UP WHAT YOU READ AND YOUR UNDERSTANDING OF IT (any length, about 3 minutes)"}));
   var ta=h("textarea",{placeholder:"My take: what did I read, what stood out, and what does it mean for the dollar and gold? Write it in your own words."});ta.value=ss.text||"";ta.disabled=disabled;
   var meter=h("div",{"class":"meter"});var mw=h("span"),mh=h("span");meter.appendChild(mw);meter.appendChild(mh);
   var btn=h("button",{"class":"pri",text:"Submit my take"});
@@ -777,7 +802,7 @@ function buildSession(S,i){
   Rr.appendChild(ta);Rr.appendChild(meter);
   if(!disabled)Rr.appendChild(btn);
   paint();
-  if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);detail.classList.add("reveal");card.appendChild(detail)}
+  if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);if(S.wrap){Rr.appendChild(criticalBlock())}detail.classList.add("reveal");card.appendChild(detail)}
   return card;
 }
 function refreshBtn(){SESSIONS.forEach(function(S){var f=window["__paint_"+S.id];if(f&&!sess(S.id).revealed)f()})}
