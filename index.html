@@ -180,6 +180,9 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 .sgrid .cmp{grid-template-columns:1fr}
 .sgrid textarea{min-height:230px}
 .sgrid .vblock{margin-top:14px}
+.sess.done{border:2px solid var(--ok);border-left:6px solid var(--ok)}
+.sess.ready{border-left:6px solid var(--purple)}
+.sess .latest{font-size:13px;margin:4px 0 10px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -200,7 +203,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="rgrid">
 <div>
 <h2 id="routine">Routine - The daily read, tell me your feed <span class="stamp" id="st-routine"></span></h2>
-<details class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
+<div id="sessions"></div>
 </div>
 <div>
 <h2 id="feed">Critical websites <span class="stamp" id="st-feed"></span></h2>
@@ -215,7 +218,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </div>
 </div>
 </div>
-<div id="sessions"></div>
+
 
 <h2 id="perf">How was my read to feed section today</h2>
 <div class="card" id="perfwrap"></div>
@@ -703,6 +706,7 @@ function buildSession(S,i){
   var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
   card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[S.n+". "+S.title,h("span",{"class":"stamp",text:ss.updatedAt?"(updated "+stampTxt(ss.updatedAt)+")":"(not read yet today)"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
+  if(LATEST[S.id])card.appendChild(h("div",{"class":"latest",text:LATEST[S.id]}));
   var disabled=ss.revealed;
   var sgrid=h("div",{"class":"sgrid"}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
   L.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
@@ -781,7 +785,8 @@ function refreshBtn(){SESSIONS.forEach(function(S){var f=window["__paint_"+S.id]
 function render(scrollTo){
   drawFlow();
   var root=$("#sessions");root.textContent="";
-  SESSIONS.forEach(function(S,i){root.appendChild(buildSession(S,i))});
+  var CAP=["","oil feeds inflation, which the Fed watches","the Fed reads the data and sets the price of money","traders reprice instantly: Treasury yields move","positioning shows how crowded gold already is","higher US yields lift the dollar; a stronger dollar weighs on gold"];
+  SESSIONS.forEach(function(S,i){if(i>0)root.appendChild(h("div",{"class":"arrow"},[h("b",{text:"\u2193"}),CAP[i]||""]));root.appendChild(buildSession(S,i))});
   var n=doneCount(state);if(n===SESSIONS.length&&state.t0&&!state.t1){state.t1=Date.now();save()}tick();
   if(n===SESSIONS.length){root.appendChild(h("div",{"class":"card",style:"border-color:var(--teal)"},[h("h3",{text:"Day complete: "+today,style:"margin-top:0"}),h("p",{text:"All six sessions are saved to your journal. Come back tomorrow, reload for the new scan, and compare your call with what actually happened."})]))}
   renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();if(typeof renderFeed==="function")renderFeed();if(typeof renderPerf==="function")renderPerf();renderStamps();
@@ -837,7 +842,7 @@ function renderBoard(){
   box.appendChild(h("p",{"class":"note",text:"Green means the number rose, red means it fell; neither says whether it is good or bad for gold. Compare dates: readings are as of different days."}));
 }
 function renderMap(){
-  var m=$("#map");m.textContent="";
+  if(!$("#map"))return;var m=$("#map");m.textContent="";
   function idx(id){for(var i=0;i<SESSIONS.length;i++)if(SESSIONS[i].id===id)return i;return -1}
   function card(id,cls){var S=SESSIONS[idx(id)],i=idx(id),st=statusOf(i);
     var c=h("div",{"class":"mcard "+(cls||"")+(st==="done"?" done":"")});
