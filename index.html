@@ -174,6 +174,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 .rgrid .feedgrid{grid-template-columns:1fr}
 @media(max-width:1200px){.rgrid{grid-template-columns:1fr}.rgrid .feedgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.rgrid .feedgrid{grid-template-columns:1fr}}
+.stamp{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -197,7 +198,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <details open class="card" id="mapwrap"><summary><b>Hub map: where to read, in the order the money flows</b></summary><div id="map"></div></details>
 </div>
 <div>
-<h2 id="feed">Critical websites</h2>
+<h2 id="feed">Critical websites <span class="stamp" id="st-feed"></span></h2>
 <div class="card" id="feedwrap">
 <div class="note" style="margin:0 0 8px">The five sites that feed the dollar and gold. A green border means you have finished that read today.</div>
 <div class="feedgrid" id="feedgrid"></div>
@@ -209,7 +210,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 </div>
 </div>
 </div>
-<h2 id="feedread">Feed what you read</h2>
+<h2 id="feedread">Feed what you read <span class="stamp" id="st-feedread"></span></h2>
 <div id="sessions"></div>
 
 <h2 id="perf">How was my read to feed section today</h2>
@@ -241,9 +242,9 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <p class="note">Option 2: load straight from Yahoo Finance. Yahoo blocks direct browser requests, so this needs a free relay (a Cloudflare Worker, code in worker.js). Paste its address, then press Load.</p>
 <div class="row"><input type="text" id="pxy" placeholder="https://your-relay.workers.dev/" style="min-width:260px"><button id="yload">Load from Yahoo</button><span class="chip" id="impmsg"></span></div>
 </details>
-<h2 id="charts">Market charts</h2>
+<h2 id="charts">Market charts <span class="stamp" id="st-charts"></span></h2>
 <div class="cgrid" id="mcharts"></div>
-<h2>Today versus the previous reading</h2>
+<h2>Today versus the previous reading <span class="stamp" id="st-board"></span></h2>
 <div class="card tbl" id="board"></div>
 
 <h2 id="archive">Archives - for backtesting (kept 6 months)</h2>
@@ -343,7 +344,20 @@ function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function sess(id){if(!state.s[id])state.s[id]={opened:[],text:"",revealed:false};return state.s[id]}
 var saveTimer=null;
-function save(){state.stamp=Date.now();lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+
+function stampTxt(ms){return new Date(ms).toLocaleString("en-GB",{timeZone:"Australia/Perth",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ ?([ap])m/i,function(m,a){return " "+a.toLowerCase()+"m"})+" Perth"}
+var SIGS={},EMPTYSIG=JSON.stringify([[],"",false,null,null,null]);
+function sigOf(e){return e?JSON.stringify([e.opened,e.text,e.revealed,e.k,e.sig,e.f]):EMPTYSIG}
+function initSigs(){SESSIONS.forEach(function(S){SIGS[S.id]=sigOf(state.s&&state.s[S.id])})}
+function trackChanges(){SESSIONS.forEach(function(S){var e=state.s&&state.s[S.id];if(!e)return;var g=sigOf(e);var base=SIGS[S.id]===undefined?EMPTYSIG:SIGS[S.id];if(g!==base){e.updatedAt=Date.now();SIGS[S.id]=g}})}
+function renderStamps(){
+  var last=0;SESSIONS.forEach(function(S){var e=state.s&&state.s[S.id];if(e&&e.updatedAt&&e.updatedAt>last)last=e.updatedAt});
+  var t=last?"(last updated "+stampTxt(last)+")":"(no reads yet today)";
+  ["st-feed","st-feedread"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=t});
+  var sc=(window.DATA&&DATA.snap&&DATA.snap.scanned)?"(data scanned "+DATA.snap.scanned+")":"";
+  ["st-charts","st-board"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=sc});
+}
+function save(){trackChanges();state.stamp=Date.now();lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
   if(!store.col)return;
   try{var p=store.col.doc("day-"+today).set(state);if(p&&p.then)p.then(function(){setSave("Synced to your account")},function(){setSave("Saved on this device only")})}catch(e){setSave("Saved on this device only")}
 },600)}
@@ -396,12 +410,12 @@ function drawFlow(){
   // direction: green up arrow and red down arrow either side of box 6, with a bordered Direction panel
   var c={bear:0,neutral:0,bull:0},n=0;SESSIONS.forEach(function(S){if(!S.wrap){var v=sess(S.id).sig;if(v){c[v]++;n++}}});
   var dir=!n?"none":(c.bull>c.bear?"up":(c.bear>c.bull?"down":"flat"));
-  var GR="#22a35a",RD="#e0603a";
+  var GR="#22a35a",RD="#e02424",GY="#8a8a8a";
   var tip=n?(c.bull+" up, "+c.bear+" down, "+c.neutral+" neutral"):"No reads yet";
   function ttl(e){var t=mk("title",{});t.textContent="Direction: "+(dir==="up"?"gold leans up":(dir==="down"?"gold leans down":"not decided"))+" ("+tip+")";e.appendChild(t);svg.appendChild(e)}
   if(dir==="up"||dir==="down"){
-    ttl(ink("M120 458L120 400M107 414L120 399L133 414",GR,dir==="up"?6:3.5,dir==="up"?1:.3));
-    ttl(ink("M440 400L440 458M427 444L440 459L453 444",RD,dir==="down"?6:3.5,dir==="down"?1:.3));
+    ttl(ink("M120 458L120 400M107 414L120 399L133 414",dir==="up"?GR:GY,dir==="up"?6:3.5,dir==="up"?1:.55));
+    ttl(ink("M440 400L440 458M427 444L440 459L453 444",dir==="down"?RD:GY,dir==="down"?6:3.5,dir==="down"?1:.55));
   }else{
     [[92,148],[412,468]].forEach(function(r){var e=ink("M"+r[0]+" 428H"+r[1],"#8a8a8a",4,.9);e.setAttribute("stroke-dasharray","9 8");ttl(e)});
   }
@@ -683,7 +697,7 @@ function revealPanel(S,ss){
 function buildSession(S,i){
   var st=statusOf(i),ss=sess(S.id),minw=S.wrap?WRAPW:MINW;
   var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
-  card.appendChild(h("div",{"class":"sh"},[h("h2",{text:S.n+". "+S.title,style:"margin:0"}),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
+  card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[S.n+". "+S.title,h("span",{"class":"stamp",text:ss.updatedAt?"(updated "+stampTxt(ss.updatedAt)+")":"(not read yet today)"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
   var disabled=ss.revealed;
   card.appendChild(h("div",{"class":"step",text:"STEP 1: READ ONLY WHAT YOU NEED ("+S.budget+" MIN)"}));
@@ -765,7 +779,7 @@ function render(scrollTo){
   SESSIONS.forEach(function(S,i){root.appendChild(buildSession(S,i))});
   var n=doneCount(state);if(n===SESSIONS.length&&state.t0&&!state.t1){state.t1=Date.now();save()}tick();
   if(n===SESSIONS.length){root.appendChild(h("div",{"class":"card",style:"border-color:var(--teal)"},[h("h3",{text:"Day complete: "+today,style:"margin-top:0"}),h("p",{text:"All six sessions are saved to your journal. Come back tomorrow, reload for the new scan, and compare your call with what actually happened."})]))}
-  renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();if(typeof renderFeed==="function")renderFeed();if(typeof renderPerf==="function")renderPerf();
+  renderKpis();renderHist();if(typeof renderMap==="function"&&$("#map")&&ARCH)renderMap();if(typeof renderFeed==="function")renderFeed();if(typeof renderPerf==="function")renderPerf();renderStamps();
   if(scrollTo){var nxt=null;for(var i=0;i<SESSIONS.length;i++){if(SESSIONS[i].id===scrollTo){nxt=i}}
     var target=document.getElementById("s-"+scrollTo);if(target){var rv=target.querySelector(".reveal");if(rv)rv.scrollIntoView({behavior:"smooth",block:"start"})}}
 }
@@ -891,9 +905,10 @@ if(saved&&saved.s){
     try{localStorage.removeItem("ghub:"+today)}catch(e){}
   }else{state=saved}
 }
+initSigs();
 if(state.t0)$("#clk").textContent="Clock running";tick();
 (function(){try{var cut=Date.now()-183*86400000;for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var dt=new Date(k.slice(5)+"T00:00:00").getTime();if(dt<cut)localStorage.removeItem(k)}}}catch(e){}})();
-render();yesterday();renderBoard();renderMap();renderFeed();renderPerf();renderArch();renderMCharts();
+render();yesterday();renderBoard();renderMap();renderFeed();renderPerf();renderArch();renderMCharts();renderStamps();
 
 try{setSave("Saved in this browser")}catch(e){}
 
