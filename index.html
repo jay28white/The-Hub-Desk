@@ -343,7 +343,7 @@ function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function sess(id){if(!state.s[id])state.s[id]={opened:[],text:"",revealed:false};return state.s[id]}
 var saveTimer=null;
-function save(){lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+function save(){state.stamp=Date.now();lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
   if(!store.col)return;
   try{var p=store.col.doc("day-"+today).set(state);if(p&&p.then)p.then(function(){setSave("Synced to your account")},function(){setSave("Saved on this device only")})}catch(e){setSave("Saved on this device only")}
 },600)}
@@ -880,7 +880,18 @@ $("#clk").onclick=function(){if(!state.t0){state.t0=Date.now();save();$("#clk").
 setInterval(tick,20000);
 $("#copy").onclick=function(){var t=exportText();try{navigator.clipboard.writeText(t).then(function(){$("#copymsg").textContent="Copied."},function(){$("#copymsg").textContent="Copy was blocked here."})}catch(e){$("#copymsg").textContent="Copy was blocked here."}};
 
-var saved=lsGet("ghub:"+today);if(saved&&saved.s)state=saved;if(state.t0)$("#clk").textContent="Clock running";tick();
+function dayStartMs(){return Date.parse(today+"T06:00:00+08:00")}
+function staleState(v){var last=v.stamp||0;if(!last){last=v.t0||0;Object.keys(v.s||{}).forEach(function(k){var e=v.s[k];if(e&&e.revealedAt&&e.revealedAt>last)last=e.revealedAt})}return last<dayStartMs()}
+var saved=lsGet("ghub:"+today);
+if(saved&&saved.s){
+  if(staleState(saved)){
+    /* saved before today's 6 am start (for example under the old midnight rule): it belongs to the previous day */
+    var pk=dayKey(new Date(dayStartMs()-3600000));
+    if(!lsGet("ghub:"+pk))lsSet("ghub:"+pk,saved);
+    try{localStorage.removeItem("ghub:"+today)}catch(e){}
+  }else{state=saved}
+}
+if(state.t0)$("#clk").textContent="Clock running";tick();
 (function(){try{var cut=Date.now()-183*86400000;for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var dt=new Date(k.slice(5)+"T00:00:00").getTime();if(dt<cut)localStorage.removeItem(k)}}}catch(e){}})();
 render();yesterday();renderBoard();renderMap();renderFeed();renderPerf();renderArch();renderMCharts();
 
