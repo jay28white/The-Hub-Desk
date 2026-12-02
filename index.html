@@ -264,6 +264,9 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
   <p class="note">Every day you complete is saved here. On this device it is always kept; if you are signed in it is also synced to your account.</p>
   <div id="hist"></div><textarea id="csvout" readonly style="display:none;margin-top:8px;min-height:90px"></textarea>
   <div class="row"><button id="copy">Copy today's journal as text</button><span class="note" id="copymsg"></span></div>
+  <h3 style="margin:14px 0 4px">Archive and backup</h3>
+  <div class="note">Every day you use the desk, the journal stores the day's data (yields, positioning, gold, dollar) next to your reads and outcome scores. Download them for backtesting, or keep a backup you can restore on another device.</div>
+  <div class="row" id="jtools" style="margin-top:6px"><button id="dl-journal">Download journal (CSV)</button><button id="dl-daily">Download daily data (CSV)</button><button id="dl-cot">Download COT weekly (CSV)</button><button id="dl-backup">Backup everything (JSON)</button><label class="note">Restore backup <input type="file" id="f-restore" accept=".json,application/json"></label><span class="chip" id="jtmsg"></span></div>
 </div>
 <p class="src">Not financial advice. Outcomes reflect the scan stamped above; if a release is newer than the scan, trust the release. The five sites publish results, not forecasts or gold prices, so look up forecasts and live prices on a calendar and charting site.</p>
 </div>
@@ -367,7 +370,13 @@ function renderStamps(){
   var sc=(window.DATA&&DATA.snap&&DATA.snap.scanned)?"(data scanned "+DATA.snap.scanned+")":"";
   ["st-charts","st-board"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=sc});
 }
-function save(){trackChanges();state.stamp=Date.now();lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+function snapData(){
+  function B(m){var r=BOARD.filter(function(x){return x.m===m})[0];return r||{}}
+  var g=IMP.xau.length?IMP.xau[IMP.xau.length-1]:null,x=IMP.dxy.length?IMP.dxy[IMP.dxy.length-1]:null;
+  var iso=function(t){return new Date(t).toISOString().slice(0,10)};
+  return {scanned:(SNAP&&SNAP.scanned)||"",y10:B("10-yr Treasury yield").v,y10d:B("10-yr Treasury yield").vd,real10:B("10-yr real yield").v,mm_net:B("Gold managed money net long").v,mm_asof:B("Gold managed money net long").vd,fedhi:B("Fed funds range, upper bound").v,
+    gold:g?g[1]:B("Gold, XAUUSD spot").v,gold_asof:g?iso(g[0]):B("Gold, XAUUSD spot").vd,dxy:x?x[1]:B("Dollar Index (DXY)").v,dxy_asof:x?iso(x[0]):B("Dollar Index (DXY)").vd}}
+function save(){trackChanges();state.data=snapData();state.stamp=Date.now();lsSet("ghub:"+today,state);clearTimeout(saveTimer);saveTimer=setTimeout(function(){
   if(!store.col)return;
   try{var p=store.col.doc("day-"+today).set(state);if(p&&p.then)p.then(function(){setSave("Synced to your account")},function(){setSave("Saved on this device only")})}catch(e){setSave("Saved on this device only")}
 },600)}
@@ -817,6 +826,7 @@ function renderHist(){
     var box=$("#hist");box.textContent="";
     if(!days.length){box.appendChild(h("p",{"class":"note",text:"Nothing saved yet. Complete a session and it appears here."}));return}
     function one(d){var det=h("details");det.appendChild(h("summary",{text:d.date+": "+doneCount(d)+" of "+SESSIONS.length+" sessions"}));
+      if(d.data){var q=d.data;det.appendChild(h("p",{"class":"note",text:"Data that day (scan "+(q.scanned||"-")+"): 10-yr "+(q.y10!=null?q.y10+"%":"-")+", real yield "+(q.real10!=null?q.real10+"%":"-")+", COT managed money net long "+(q.mm_net!=null?Math.round(q.mm_net).toLocaleString():"-")+" ("+(q.mm_asof||"-")+"), gold "+(q.gold!=null?q.gold:"-")+" ("+(q.gold_asof||"-")+"), DXY "+(q.dxy!=null?q.dxy:"-")+" ("+(q.dxy_asof||"-")+")."}))}
       SESSIONS.forEach(function(S){var x=d.s&&d.s[S.id];if(x&&x.text){det.appendChild(h("h3",{text:S.title}));
         if(x.k)det.appendChild(h("p",{"class":"note",text:S.fields.map(function(f){return f.label.replace(/ \(.*\)/,"")+": "+(x.k[f.id]||"-")}).join("; ")+(x.sig?". Read: "+x.sig:"")}));
         det.appendChild(h("div",{"class":"mine",text:x.text}));
@@ -888,13 +898,13 @@ function csvc(v){if(v==null)return "";v=String(v);return /[",\n]/.test(v)?'"'+v.
 function showCsv(text,msg){var ta=$("#csvout");ta.style.display="block";ta.value=text;try{navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied. The CSV is also shown below."},function(){msg.textContent="Copy was blocked, select the text below instead."})}catch(e){msg.textContent="Copy was blocked, select the text below instead."}}
 var lastDays=[];
 function journalCsv(){
-  var cols=["date","bls_signal","eia_signal","fed_signal","tsy_signal","cftc_signal","composite","dxy","real_yield","gold","call_dollar","call_gold","minutes","summaries"];
+  var cols=["date","bls_signal","eia_signal","fed_signal","tsy_signal","cftc_signal","composite","dxy","real_yield","gold","call_dollar","call_gold","minutes","bls_outcome","eia_outcome","fed_outcome","tsy_outcome","cftc_outcome","gold_outcome","data_scanned","y10","real_yield_10y","cot_net_long","cot_asof","gold_level","gold_asof","dxy_level","dxy_asof","summaries"];
   var out=[cols.join(",")];
   lastDays.slice().reverse().forEach(function(d){var sg=function(id){return d.s&&d.s[id]&&d.s[id].sig||""};var c={bear:0,neutral:0,bull:0};["bls","eia","fed","tsy","cftc"].forEach(function(id){var v=sg(id);if(v)c[v]++});
     var w=(d.s&&d.s.wrap&&d.s.wrap.f)||{};var lean=c.bull-c.bear;var comp=(c.bear+c.neutral+c.bull)?(lean<=-2?"bearish":(lean>=2?"bullish":"mixed")):"";
-    var mins=d.t0&&d.t1?Math.round((d.t1-d.t0)/60000):"";
+    var mins=d.t0&&d.t1?Math.round((d.t1-d.t0)/60000):"";var dd=d.data||{};
     var sums=SESSIONS.map(function(S){var x=d.s&&d.s[S.id];return x&&x.text?S.box+": "+x.text:""}).filter(Boolean).join(" | ");
-    out.push([d.date,sg("bls"),sg("eia"),sg("fed"),sg("tsy"),sg("cftc"),comp,w.dxy||"",w.real||"",w.gold||"",w.pd||"",w.pg||"",mins,sums].map(csvc).join(","))});
+    out.push([d.date,sg("bls"),sg("eia"),sg("fed"),sg("tsy"),sg("cftc"),comp,w.dxy||"",w.real||"",w.gold||"",w.pd||"",w.pg||"",mins].concat(SESSIONS.map(function(S){var e=d.s&&d.s[S.id];return e&&e.revealed&&e.text?judge(S,e).v:""})).concat([dd.scanned,dd.y10,dd.real10,dd.mm_net,dd.mm_asof,dd.gold,dd.gold_asof,dd.dxy,dd.dxy_asof,sums]).map(csvc).join(","))});
   return out.join("\n")}
 function exportText(){
   var out="Gold and dollar journal, "+today+"\n\n";
@@ -999,6 +1009,30 @@ try{setSave("Saved in this browser")}catch(e){}
   setInterval(check,30000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
   window.addEventListener("focus",check);
+})();
+
+(function(){
+  var msg=function(t){var m=document.getElementById("jtmsg");if(m)m.textContent=t};
+  function dl(name,text,type){try{var b=new Blob([text],{type:type||"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);msg("Downloaded "+name)}catch(e){msg("Download was blocked by the browser.")}}
+  function onClick(id,fn){var el=document.getElementById(id);if(el)el.onclick=fn}
+  onClick("dl-journal",function(){allDays(function(days){lastDays=days;dl("hub-desk-journal-"+today+".csv",journalCsv())})});
+  onClick("dl-daily",function(){
+    var S2=(window.DATA&&DATA.series)||{dates:[]},gm={},dm={};
+    if(IMP.xau.length)IMP.xau.forEach(function(p){gm[new Date(p[0]).toISOString().slice(0,10)]=p[1]});
+    if(IMP.dxy.length)IMP.dxy.forEach(function(p){dm[new Date(p[0]).toISOString().slice(0,10)]=p[1]});
+    ARCH.forEach(function(r){if(r.gold!=null&&r.gold_asof&&gm[r.gold_asof]==null)gm[r.gold_asof]=r.gold;if(r.dxy!=null&&r.dxy_asof&&dm[r.dxy_asof]==null)dm[r.dxy_asof]=r.dxy});
+    ((DATA&&DATA.gold)||[]).forEach(function(g){if(gm[g[0]]==null)gm[g[0]]=g[1]});
+    var dates={};S2.dates.forEach(function(d){dates[d]=1});Object.keys(gm).concat(Object.keys(dm)).forEach(function(d){dates[d]=1});
+    var out=["date,us10y_pct,real_yield_10y_pct,broad_dollar_index,gold_xauusd,dxy"];
+    Object.keys(dates).sort().forEach(function(d){var i=S2.dates.indexOf(d);out.push([d,i>=0?S2.y10[i]:"",i>=0?S2.real10[i]:"",i>=0&&S2.usd?S2.usd[i]:"",gm[d]!=null?gm[d]:"",dm[d]!=null?dm[d]:""].map(function(v){return v==null?"":v}).join(","))});
+    dl("hub-desk-daily-data-"+today+".csv",out.join("\n"))});
+  onClick("dl-cot",function(){var out=["report_date,managed_money_net_long,managed_money_long,managed_money_short"];((window.DATA&&DATA.mm)||[]).filter(function(g){return g.length>=4}).slice().sort(function(a,b){return a[0]<b[0]?-1:1}).forEach(function(g){out.push(g.join(","))});dl("hub-desk-cot-weekly-"+today+".csv",out.join("\n"))});
+  onClick("dl-backup",function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0)o[k]=localStorage.getItem(k)}}catch(e){}dl("hub-desk-backup-"+today+".json",JSON.stringify({app:"hub-desk",saved:new Date().toISOString(),items:o}),"application/json")});
+  var fr=document.getElementById("f-restore");
+  if(fr)fr.onchange=function(){var f=fr.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result));if(j.app!=="hub-desk")throw 1;var n=0;Object.keys(j.items).forEach(function(k){var cur=localStorage.getItem(k),inc=j.items[k];if(k==="ghub:fb"){var a=[],b=[];try{a=JSON.parse(cur||"[]")}catch(e){}try{b=JSON.parse(inc)}catch(e){}var seen={};a.concat(b).forEach(function(x){seen[x.d+"|"+x.t]=x});localStorage.setItem(k,JSON.stringify(Object.keys(seen).map(function(q){return seen[q]})));n++;return}
+      if(!cur){localStorage.setItem(k,inc);n++;return}
+      try{var cs=(JSON.parse(cur)||{}).stamp||0,is=(JSON.parse(inc)||{}).stamp||0;if(is>cs){localStorage.setItem(k,inc);n++}}catch(e){}});
+      msg("Restored "+n+" items. Reloading...");setTimeout(function(){location.reload()},900)}catch(e){msg("That file is not a Hub Desk backup.")}};r.readAsText(f)};
 })();
 </script>
 </body>
