@@ -127,7 +127,12 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px!important}
 .evp{position:relative;margin:0;padding:0;min-height:300px}
 .evp-in{position:absolute;inset:0;overflow:auto;padding:14px 16px}
-.ev{border-top:1px solid var(--line);padding:8px 0}
+.ev{border-top:1px solid var(--line);padding:8px 0 8px 8px;border-left:3px solid #8a8a8a}
+.ev.cg{border-left-color:#22a35a}.ev.cg .ec{color:#22a35a}.ev.co{border-left-color:#e8913a}.ev.co .ec{color:#e8913a}
+.dotk{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:-1px;background:#8a8a8a}.dotk:first-child{margin-left:0}.dotk.g{background:#22a35a}.dotk.o{background:#e8913a}
+#calbody td{border-left:3px solid #8a8a8a;color:#8a8a8a}#calbody td+td{border-left:0}
+#calbody tr.cg td{color:inherit;font-weight:600}#calbody tr.cg td:first-child{border-left-color:#22a35a;color:#22a35a}#calbody tr.cg{background:rgba(34,163,90,.12)}
+#calbody tr.co td:first-child{border-left-color:#e8913a;color:#e8913a}#calbody tr.co{background:rgba(232,145,58,.12)}#calbody tr.co td+td{color:inherit}
 .ev:first-child{border-top:0}
 .ev .et{font-size:14px;font-weight:600}
 .ev .em{font-size:12px;color:var(--muted,#888);margin-top:2px}
@@ -195,9 +200,8 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
 <nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
-<p class="sub" id="sub">A pre-market routine. Capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload the page each day for the newest scan.</p>
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
-<div class="row" style="margin:0 0 6px"><button id="clk">Start the clock</button><span class="chip" id="c-clock"></span><span class="chip">Fresh start daily: every read resets at 6 am Perth time</span></div>
+<div class="row" style="margin:0 0 6px"><span class="chip">Fresh start daily: every read resets at 6 am Perth time</span></div>
 <div id="stale"></div>
 <div id="yday"></div>
 <div class="kpis" id="kpis"></div>
@@ -227,18 +231,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 
 
 <h2 id="calendar">Calendar: This week and next week</h2>
-<div class="card tbl"><table>
-<tr><th>Date (Perth)</th><th>Event</th></tr>
-<tr><td>Tue 1 Dec, 4:30 am</td><td>COT report (delayed from Friday), CFTC</td></tr>
-<tr><td>Tue 1 Dec, 11:00 pm</td><td>JOLTS job openings, BLS</td></tr>
-<tr><td>Wed 2 Dec, 11:30 pm</td><td>Weekly petroleum report, EIA</td></tr>
-<tr><td><b>Fri 4 Dec, 9:30 pm</b></td><td><b>November jobs report, BLS</b></td></tr>
-<tr><td>Sat 5 Dec, 4:30 am</td><td>COT report, CFTC</td></tr>
-<tr><td><b>Thu 10 Dec, 3:00 am</b></td><td><b>FOMC decision and dot plot</b> (press conference 3:30 am), Fed</td></tr>
-<tr><td><b>Thu 10 Dec, 9:30 pm</b></td><td><b>November CPI, BLS</b></td></tr>
-<tr><td>Fri 11 Dec, 2:00 am</td><td>30-year bond reopening auction, Treasury</td></tr>
-<tr><td>Tue 15 Dec, 9:30 pm</td><td>November PPI, BLS</td></tr>
-</table></div>
+<div class="card tbl"><div class="note" style="margin:0 0 8px"><span class="dotk g"></span>Happening today (Perth) <span class="dotk o"></span>Tomorrow <span class="dotk x"></span>Later</div><table id="caltbl"><thead><tr><th>Date (Perth)</th><th>Event</th></tr></thead><tbody id="calbody"></tbody></table></div>
 
 <h2 id="live">Live gold and dollar charts</h2>
 <div class="tvgrid">
@@ -912,15 +905,12 @@ function exportText(){
   return out;
 }
 
-$("#sub").textContent="A "+TOTAL+"-minute pre-market routine: capture only the key numbers from each source, give your read for gold, write a short summary, then the outcome is revealed. Reload each day for the newest scan.";
-$("#clk").textContent="Start the "+TOTAL+"-minute clock";
 $("#c-scan").textContent="Last scanned: "+SNAP.scanned;
 $("#c-reg").textContent=SNAP.regime;
 $("#c-date").textContent="Today: "+today;
 (function(){var age=(Date.now()-new Date(SNAP.scannedISO).getTime())/3600000;
   if(age>30){$("#stale").appendChild(h("div",{"class":"banner",text:"This scan is about "+Math.round(age/24*10)/10+" days old, so the outcomes may be out of date. Ask Claude to refresh the page, then reload. You can still read the live sources and write your summaries."}))}})();
-function tick(){var el=$("#c-clock");if(!state.t0){el.textContent="Budget: "+TOTAL+" min";return}var end=state.t1||Date.now();var m=Math.floor((end-state.t0)/60000);if(state.t1){el.textContent="Finished in "+m+" min"}else{var left=TOTAL-m;el.textContent=left>=0?"Clock: "+left+" min left":"Clock: "+(-left)+" min over"}}
-$("#clk").onclick=function(){if(!state.t0){state.t0=Date.now();save();$("#clk").textContent="Clock running"}tick()};
+function tick(){var el=$("#c-clock");if(!el)return;if(!state.t0){el.textContent="Budget: "+TOTAL+" min";return}var end=state.t1||Date.now();var m=Math.floor((end-state.t0)/60000);if(state.t1){el.textContent="Finished in "+m+" min"}else{var left=TOTAL-m;el.textContent=left>=0?"Clock: "+left+" min left":"Clock: "+(-left)+" min over"}}
 setInterval(tick,20000);
 $("#copy").onclick=function(){var t=exportText();try{navigator.clipboard.writeText(t).then(function(){$("#copymsg").textContent="Copied."},function(){$("#copymsg").textContent="Copy was blocked here."})}catch(e){$("#copymsg").textContent="Copy was blocked here."}};
 
@@ -936,7 +926,7 @@ if(saved&&saved.s){
   }else{state=saved}
 }
 initSigs();
-if(state.t0)$("#clk").textContent="Clock running";tick();
+tick();
 (function(){try{var cut=Date.now()-183*86400000;for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var dt=new Date(k.slice(5)+"T00:00:00").getTime();if(dt<cut)localStorage.removeItem(k)}}}catch(e){}})();
 render();yesterday();renderBoard();renderMap();renderFeed();renderPerf();renderArch();renderMCharts();renderStamps();
 
@@ -976,7 +966,7 @@ try{setSave("Saved in this browser")}catch(e){}
 })();
 
 (function(){
-  var EVS=[
+  var EVS=(window.DATA&&DATA.cal&&DATA.cal.length)?DATA.cal:[
    ["2026-11-30T20:30:00Z","COT report (delayed from Friday)","CFTC",0],
    ["2026-12-01T15:00:00Z","JOLTS job openings","BLS",0],
    ["2026-12-02T15:30:00Z","Weekly petroleum report","EIA",0],
@@ -987,19 +977,28 @@ try{setSave("Saved in this browser")}catch(e){}
    ["2026-12-10T18:00:00Z","30-year bond reopening auction","Treasury",0],
    ["2026-12-15T13:30:00Z","November PPI","BLS",0]
   ];
+  EVS=EVS.slice().sort(function(x,y){return new Date(x[0])-new Date(y[0])});
   function f(t,tz){return t.toLocaleString("en-GB",{timeZone:tz,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ ?([ap])m/i,function(m,a){return " "+a.toLowerCase()+"m"})}
+  function pk(t){return t.toLocaleDateString("en-CA",{timeZone:"Australia/Perth"})}
+  function cls(t){var n=new Date(),a=pk(t),d0=pk(n),d1=pk(new Date(n.getTime()+864e5));return a===d0?"cg":(a===d1?"co":"")}
+  function drawCal(){var tb=document.getElementById("calbody");if(!tb)return;tb.textContent="";var d0=pk(new Date()),n=0;
+    EVS.forEach(function(e){var t=new Date(e[0]);if(pk(t)<d0)return;n++;var tr=document.createElement("tr"),c=cls(t);if(c)tr.className=c;
+      var a=document.createElement("td");a.textContent=f(t,"Australia/Perth").replace(/,? (?=\d+:\d\d)/,", ");
+      var b=document.createElement("td");b.textContent=e[1]+", "+e[2];if(e[3])b.style.fontWeight="600";if(e[3])a.style.fontWeight="600";
+      tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr)});
+    if(!n){var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.textContent="No upcoming events in the list. The daily refresh adds new ones.";tr.appendChild(td);tb.appendChild(tr)}}
   function left(ms){var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;return d>0?d+"d "+h+"h":(h>0?h+"h "+m+"m":m+"m")}
   function draw(){
     var box=document.getElementById("evlist");if(!box)return;box.textContent="";var now=Date.now(),n=0;
     EVS.forEach(function(e){var t=new Date(e[0]);var diff=t-now;if(diff<-3600000||n>=8)return;n++;
-      var d=document.createElement("div");d.className="ev"+(e[3]?" hi":"");
+      var d=document.createElement("div");var cc=cls(t);d.className="ev"+(e[3]?" hi":"")+(cc?" "+cc:"");
       var a=document.createElement("div");a.className="et";a.textContent=e[1];
       var b=document.createElement("div");b.className="em";b.textContent=e[2]+" | Perth "+f(t,"Australia/Perth");
       var c=document.createElement("div");c.className="em";c.textContent="New York "+f(t,"America/New_York");
       var k=document.createElement("div");k.className="ec";k.textContent=diff>0?"in "+left(diff):"happening now";
       d.appendChild(a);d.appendChild(b);d.appendChild(c);d.appendChild(k);box.appendChild(d)});
     if(!n)box.textContent="No events left in this list. Ask for the calendar to be refreshed."}
-  draw();setInterval(draw,30000);
+  draw();drawCal();setInterval(function(){draw();drawCal()},30000);
   var rb=document.getElementById("refreshbtn");
   if(rb)rb.onclick=function(){rb.textContent="Refreshing...";var go=function(){location.reload()};try{fetch("data.js",{cache:"reload"}).then(go,go)}catch(e){go()}};
 })();
