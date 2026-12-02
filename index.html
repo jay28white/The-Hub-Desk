@@ -596,6 +596,7 @@ function sideCharts(S,host){
 function spark(vals,color){var n=vals.length;if(n<2)return h("span");var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(hi===lo)hi=lo+1;
   var d="";vals.forEach(function(v,i){d+=(i?"L":"M")+(i/(n-1)*100).toFixed(1)+" "+(28-(v-lo)/(hi-lo)*26).toFixed(1)});
   var sv=svgEl("svg",{viewBox:"0 0 100 30",preserveAspectRatio:"none",width:"100%"});sv.appendChild(svgEl("path",{d:d,fill:"none",stroke:color,"stroke-width":2,"vector-effect":"non-scaling-stroke"}));return sv}
+function gsymLbl(){try{return localStorage.getItem("ghub:goldsym")==="GC=F"?"Gold futures, GC=F":"Gold, XAUUSD"}catch(e){return "Gold, XAUUSD"}}
 function renderKpis(){
   var box=$("#kpis");if(!box)return;box.textContent="";
   function tile(l,v,d,sp,col){var t=h("div",{"class":"kpi"},[h("div",{"class":"kl",text:l}),h("div",{"class":"kv",text:v}),h("div",{"class":"kd",text:d})]);if(sp)t.appendChild(sp);box.appendChild(t)}
@@ -605,7 +606,7 @@ function renderKpis(){
   if(r.length>1){var a2=r[r.length-1],b2=r[r.length-2];tile("10-yr real yield",a2[1].toFixed(2)+"%",(a2[1]>=b2[1]?"▲ ":"▼ ")+Math.abs((a2[1]-b2[1])*100).toFixed(0)+" bp vs previous day ("+MON(a2[0])+")",spark(lastVals("real10",40),"#ba7517"))}
   if(u.length>5){var a3=u[u.length-1],b3=u[u.length-6];tile("Dollar, broad index",a3[1].toFixed(1),(a3[1]>=b3[1]?"▲ ":"▼ ")+Math.abs((a3[1]/b3[1]-1)*100).toFixed(1)+"% over 5 days ("+MON(a3[0])+")",spark(lastVals("usd",40),"#534ab7"))}
   var g=BOARD.filter(function(x){return x.m.indexOf("Gold, XAU")===0})[0];
-  if(IMP.xau.length>1){var q1=IMP.xau[IMP.xau.length-1],q0=IMP.xau[IMP.xau.length-2];tile("Gold, XAUUSD","$"+Math.round(q1[1]).toLocaleString(),(q1[1]>=q0[1]?"\u25B2 $":"\u25BC $")+Math.abs(Math.round(q1[1]-q0[1]))+" vs previous close (live, "+MON(q1[0])+")",spark(IMP.xau.slice(-40).map(function(x){return x[1]}),"#ba7517"))}
+  if(IMP.xau.length>1){var q1=IMP.xau[IMP.xau.length-1],q0=IMP.xau[IMP.xau.length-2];tile(gsymLbl(),"$"+Math.round(q1[1]).toLocaleString(),(q1[1]>=q0[1]?"\u25B2 $":"\u25BC $")+Math.abs(Math.round(q1[1]-q0[1]))+" vs previous close (live, "+MON(q1[0])+")",spark(IMP.xau.slice(-40).map(function(x){return x[1]}),"#ba7517"))}
   else if(g){tile("Gold, XAUUSD",fmt(g.v,g.u),g.p!=null?((g.v>=g.p?"▲ $":"▼ $")+Math.abs(Math.round(g.v-g.p))+" vs "+g.pd+" (as of "+g.vd+")"):"as of "+g.vd,spark(goldPts().map(function(x){return x[1]}),"#ba7517"))}
   tile("Fed funds range","3.75 to 4.00%","Held 28 Oct. Next: 8-9 Dec",null);
   var c={bear:0,neutral:0,bull:0},n=0;SESSIONS.forEach(function(S){if(!S.wrap){var v=sess(S.id).sig;if(v){c[v]++;n++}}});
@@ -617,7 +618,8 @@ function renderMCharts(){
   function slot(){var d=h("div");box.appendChild(d);return d}
   var gx=IMP.xau.length>0,dx=IMP.dxy.length>0;
   var gts="";try{var gu=+localStorage.getItem("ghub:impupd");if(gu)gts=new Date(gu).toLocaleTimeString("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"2-digit",hour12:true})+" Perth"}catch(e){}
-  drawGoldBars(slot(),{title:"Gold, XAUUSD spot",sub:gx?"Daily closes; the last bar is the live price, refreshed every 30 minutes while this page is open."+(gts?" Updated "+gts+".":""):"Levels reported in news on the dates shown, not daily closes. Connect the price relay below to get daily bars that refresh every 30 minutes.",pts:goldPts(),events:EVENTS});
+  var gfut=false;try{gfut=localStorage.getItem("ghub:goldsym")==="GC=F"}catch(e){}
+  drawGoldBars(slot(),{title:gx&&gfut?"Gold, COMEX futures (GC=F)":"Gold, XAUUSD spot",sub:gx?(gfut?"Yahoo has no spot gold feed, so this is gold futures: close to spot, usually a little higher. ":"")+"Daily closes; the last bar is the live price, refreshed every 30 minutes while this page is open."+(gts?" Updated "+gts+".":""):"Levels reported in news on the dates shown, not daily closes. Connect the price relay below to get daily bars that refresh every 30 minutes.",pts:goldPts(),events:EVENTS});
   drawChart(slot(),{title:"Dollar performance",sub:dx?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:dx?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"Gold managed money net long, CFTC",sub:"Weekly positions of speculators in COMEX gold futures",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true});
@@ -980,10 +982,13 @@ try{setSave("Saved in this browser")}catch(e){}
       if(!j||!j.chart||!j.chart.result||!j.chart.result[0])throw new Error("Yahoo answered HTTP "+r.status+": "+t.replace(/\s+/g," ").slice(0,90));
       var c=j.chart.result[0],ts=c.timestamp||[],cl=c.indicators.quote[0].close||[],o=[];ts.forEach(function(t2,i2){if(cl[i2]!=null)o.push([TS(new Date(t2*1000).toISOString().slice(0,10)),cl[i2]])});return o})},function(){throw new Error("Could not reach the relay address. Check it is pasted exactly, with https://")})}
   if(yl)yl.onclick=function(){var base=px.value.trim();try{localStorage.setItem("ghub:pxy",base)}catch(e){}msg("Loading...");var bad=[];
-    Promise.all([yget(base,"XAUUSD=X").then(function(r){IMP.xau=r;return r.length},function(e){bad.push("Gold: "+e.message);return 0}),yget(base,"DX-Y.NYB").then(function(r){IMP.dxy=r;return r.length},function(e){bad.push("DXY: "+e.message);return 0})]).then(function(n){impSave();if(n[0])try{localStorage.setItem("ghub:impupd",String(Date.now()))}catch(e){}
+    Promise.all([goldGet(base,"1y").then(function(o){IMP.xau=o.r;try{localStorage.setItem("ghub:goldsym",o.sym)}catch(e){}return o.r.length},function(e){bad.push("Gold: "+e.message);return 0}),yget(base,"DX-Y.NYB").then(function(r){IMP.dxy=r;return r.length},function(e){bad.push("DXY: "+e.message);return 0})]).then(function(n){impSave();if(n[0])try{localStorage.setItem("ghub:impupd",String(Date.now()))}catch(e){}
       msg((n[0]||n[1]?"Loaded "+n[0]+" gold and "+n[1]+" DXY days. ":"")+bad.join(" | "));renderMCharts();try{renderKpis()}catch(e){}})};
+  function gsym(){try{return localStorage.getItem("ghub:goldsym")||""}catch(e){return ""}}
+  function goldGet(base,rng){var all=["XAUUSD=X","GC=F"],st=gsym(),syms=st?[st].concat(all.filter(function(x){return x!==st})):all,i=0,err=null;
+    function next(){if(i>=syms.length)return Promise.reject(err);var sy=syms[i++];return yget(base,sy,rng).then(function(r){if(!r.length)throw new Error("no rows");return {r:r,sym:sy}},function(e){err=e;return next()})}return next()}
   function ymerge(a,b){var m={};a.forEach(function(p){m[p[0]]=p[1]});b.forEach(function(p){m[p[0]]=p[1]});return Object.keys(m).map(Number).sort(function(x,y){return x-y}).map(function(t){return [t,m[t]]})}
-  function autoPrice(){var base=px.value.trim();if(!base)return;Promise.all([yget(base,"XAUUSD=X","1mo"),yget(base,"DX-Y.NYB","1mo")]).then(function(r){IMP.xau=ymerge(IMP.xau,r[0]);IMP.dxy=ymerge(IMP.dxy,r[1]);impSave();try{localStorage.setItem("ghub:impupd",String(Date.now()))}catch(e){}renderMCharts();try{renderKpis()}catch(e){}}).catch(function(){})}
+  function autoPrice(){var base=px.value.trim();if(!base)return;var was=gsym();Promise.all([goldGet(base,"1mo"),yget(base,"DX-Y.NYB","1mo")]).then(function(r){if(r[0].sym===was||!IMP.xau.length)IMP.xau=ymerge(IMP.xau,r[0].r);else IMP.xau=r[0].r;try{localStorage.setItem("ghub:goldsym",r[0].sym)}catch(e){}IMP.dxy=ymerge(IMP.dxy,r[1]);impSave();try{localStorage.setItem("ghub:impupd",String(Date.now()))}catch(e){}renderMCharts();try{renderKpis()}catch(e){}}).catch(function(){})}
   autoPrice();setInterval(autoPrice,30*60*1000);
   /* CFTC live history: same data the cftc.gov Commitments of Traders pages use */
   var cu="https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$limit=160&$order=report_date_as_yyyy_mm_dd%20DESC&$select=report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all";
