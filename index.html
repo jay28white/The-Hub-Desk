@@ -538,33 +538,39 @@ function drawChart(host,cfg){
   render();
 }
 function wrapTxt(t,maxc,maxl){var w=String(t).split(/\s+/),lines=[],cur="";w.forEach(function(x){var nx=cur?cur+" "+x:x;if(nx.length<=maxc)cur=nx;else{if(cur)lines.push(cur);cur=x}});if(cur)lines.push(cur);if(lines.length>maxl){lines=lines.slice(0,maxl);var l=lines[maxl-1];lines[maxl-1]=(l.length>maxc-1?l.slice(0,Math.max(1,maxc-1)):l)+"…"}return lines}
+function weeklyPts(pts){var m={},ord=[];pts.forEach(function(p){var d=new Date(p[0]),st=p[0]-((d.getUTCDay()+6)%7)*86400000;if(m[st]==null)ord.push(st);m[st]=p});return ord.sort(function(x,y){return x-y}).map(function(st){return [m[st][0],m[st][1],st]})}
 function drawGoldBars(host,cfg){
   host.textContent="";var card=h("div",{"class":"chartcard"});host.appendChild(card);
-  card.appendChild(h("div",{"class":"ch-h"},[h("div",{},[h("b",{text:cfg.title}),cfg.sub?h("div",{"class":"note",text:cfg.sub}):null])]));
-  var pts=cfg.pts.slice(-30),n=pts.length;if(!n){card.appendChild(h("div",{"class":"emptych",text:"No gold readings yet."}));return}
+  var head=h("div",{"class":"ch-h"});card.appendChild(head);
+  head.appendChild(h("div",{},[h("b",{text:cfg.title}),cfg.sub?h("div",{"class":"note",text:cfg.sub}):null]));
+  var body=h("div",{}),cur=cfg.def||0,modes=cfg.modes;card.appendChild(body);
+  if(modes.length>1){var seg=h("div",{"class":"seg"});modes.forEach(function(m,i){var bt=h("button",{text:m.l,"class":i===cur?"on":""});bt.onclick=function(){cur=i;[].forEach.call(seg.children,function(x){x.className=""});bt.className="on";draw()};seg.appendChild(bt)});head.appendChild(seg)}
+  function draw(){body.textContent="";var pts=modes[cur].pts,n=pts.length;if(!n){body.appendChild(h("div",{"class":"emptych",text:"No gold readings yet."}));return}
   var UP="#22a35a",DN="#e02424",FIRST="#8a8a8a";
-  card.appendChild(h("div",{"class":"leg"},[h("span",{},[h("i",{style:"background:"+UP}),"Higher than previous reading"]),h("span",{},[h("i",{style:"background:"+DN}),"Lower than previous reading"])]));
-  var W=640,H=380,L=52,R=12,T=22,B=34,svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});card.appendChild(svg);
-  var vs=pts.map(function(p){return p[1]}),hi=Math.max.apply(null,vs),lo=Math.min.apply(null,vs),rg=(hi-lo)||hi*.02||1;
-  var ymax=Math.ceil((hi+rg*.12)/50)*50,ymin=Math.floor((lo-rg*.9)/100)*100;
-  function Y(v){return T+(ymax-v)/(ymax-ymin)*(H-T-B)}
-  for(var g=0;g<=4;g++){var v=ymin+(ymax-ymin)*g/4;svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".12"}));var tx=svgEl("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent="$"+Math.round(v).toLocaleString();svg.appendChild(tx)}
+  body.appendChild(h("div",{"class":"leg"},[h("span",{},[h("i",{style:"background:"+UP}),"Higher than previous reading"]),h("span",{},[h("i",{style:"background:"+DN}),"Lower than previous reading"])]));
+  var W=640,H=380,L=52,R=12,T=14,B=34,svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":cfg.title});body.appendChild(svg);
+  var vs=pts.map(function(p){return p[1]}),hi=Math.max.apply(null,vs),lo=Math.min.apply(null,vs),rg=(hi-lo)||hi*.02||1,plotH=H-T-B,k=62/plotH;
+  var ymin=Math.floor((lo-rg*.9)/100)*100,need=Math.max(hi+rg*.1,(hi-k*ymin)/(1-k)),step=Math.ceil((need-ymin)/4/50)*50,ymax=ymin+4*step;
+  function Y(v){return T+(ymax-v)/(ymax-ymin)*plotH}
+  for(var g=0;g<=4;g++){var v=ymin+step*g;svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".12"}));var tx=svgEl("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"currentColor","fill-opacity":".65"});tx.textContent="$"+Math.round(v).toLocaleString();svg.appendChild(tx)}
   var slotw=(W-L-R)/n,bw=Math.min(72,slotw*.74);
-  var evOf={};(cfg.events||[]).forEach(function(e){var bi=-1,bd=1e18;pts.forEach(function(p,i){var d=Math.abs(p[0]-e[0]);if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<=86400000&&!evOf[bi])evOf[bi]=e[1]});
-  var step=n>14?Math.ceil(n/10):1;
+  var evOf={},day=86400000;(cfg.events||[]).forEach(function(e){var bi=-1,bd=1e18;pts.forEach(function(p,i){var d=p[2]!=null?((e[0]>=p[2]&&e[0]<p[2]+7*day)?0:1e18):Math.abs(p[0]-e[0]);if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<=day&&!evOf[bi])evOf[bi]=e[1]});
+  var stp=n>14?Math.ceil(n/10):1;
   pts.forEach(function(p,i){var cx=L+slotw*(i+.5),y=Y(p[1]),base=H-B,hb=base-y;
     var col=i===0?FIRST:(p[1]>=pts[i-1][1]?UP:DN),gp=svgEl("g",{});
-    var tt=svgEl("title",{});tt.textContent=MON(p[0],true)+": $"+Math.round(p[1]).toLocaleString()+(i?" ("+(p[1]>=pts[i-1][1]?"+":"-")+"$"+Math.abs(Math.round(p[1]-pts[i-1][1])).toLocaleString()+" vs previous)":"")+(evOf[i]?". "+evOf[i]:"");gp.appendChild(tt);
+    var tt=svgEl("title",{});tt.textContent=(p[2]!=null?"Week ending ":"")+MON(p[0],true)+": $"+Math.round(p[1]).toLocaleString()+(i?" ("+(p[1]>=pts[i-1][1]?"+":"-")+"$"+Math.abs(Math.round(p[1]-pts[i-1][1])).toLocaleString()+" vs previous)":"")+(evOf[i]?". "+evOf[i]:"");gp.appendChild(tt);
     gp.appendChild(svgEl("rect",{x:cx-bw/2,y:y,width:bw,height:Math.max(2,hb),rx:4,fill:col}));
     if(evOf[i]){var maxc=Math.floor((hb-14)/5.7),maxl=Math.min(3,Math.floor((bw-6)/13));
       if(maxc>=6&&maxl>=1){var lines=wrapTxt(evOf[i],maxc,maxl);
         lines.forEach(function(ln,j){var t=svgEl("text",{transform:"translate("+(cx-lines.length*13/2+j*13+10)+","+(base-8)+") rotate(-90)","font-size":11,fill:"#ffffff","font-weight":600});t.textContent=ln;gp.appendChild(t)})}}
-    if(i>=n-2){var vt=svgEl("text",{x:cx,y:y-6,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"currentColor"});vt.textContent="$"+Math.round(p[1]).toLocaleString();gp.appendChild(vt)}
-    if(i%step===0||i===n-1){var lt=svgEl("text",{x:cx,y:H-12,"text-anchor":"middle","font-size":11,fill:"currentColor","fill-opacity":".7"});lt.textContent=MON(p[0]);gp.appendChild(lt)}
+    if(i>=n-2){var vt=svgEl("text",{transform:"translate("+(cx+4)+","+(y-7)+") rotate(-90)","font-size":13,"font-weight":700,fill:"currentColor"});vt.textContent="$"+Math.round(p[1]).toLocaleString();gp.appendChild(vt)}
+    if(i%stp===0||i===n-1){var lt=svgEl("text",{x:cx,y:H-12,"text-anchor":"middle","font-size":11,fill:"currentColor","fill-opacity":".7"});lt.textContent=MON(p[0]);gp.appendChild(lt)}
     svg.appendChild(gp)});
   svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:"currentColor","stroke-opacity":".4"}));
   if(n>=2){var hp=0,lw=0;pts.forEach(function(p,i){if(p[1]>pts[hp][1])hp=i;if(p[1]<pts[lw][1])lw=i});var dn=hp<lw,a=dn?pts[hp]:pts[lw],b=dn?pts[lw]:pts[hp],f=function(q){return "$"+Math.round(q[1]).toLocaleString()+" ("+MON(q[0],true)+")"};
-    card.appendChild(h("div",{"class":"hlb",style:"border-left-color:"+(dn?DN:UP)},[h("b",{text:dn?"Downtrend":"Uptrend"}),h("span",{text:dn?" Previous high "+f(a)+", current low "+f(b)+".":" Previous low "+f(a)+", current high "+f(b)+"."}),h("div",{"class":"note",text:"Bars are spaced by reading, not to a time scale. The price axis does not start at zero."})]))}
+    body.appendChild(h("div",{"class":"hlb",style:"border-left-color:"+(dn?DN:UP)},[h("b",{text:dn?"Downtrend":"Uptrend"}),h("span",{text:dn?" Previous high "+f(a)+", current low "+f(b)+".":" Previous low "+f(a)+", current high "+f(b)+"."}),h("div",{"class":"note",text:"Bars are spaced by reading, not to a time scale. The price axis does not start at zero."+(pts[0][2]!=null?" Each bar is one week's closing price; the last bar is this week so far.":"")})]))}
+  }
+  draw();
 }
 function drawBars(host,cfg){
   host.textContent="";var card=h("div",{"class":"chartcard"});host.appendChild(card);
@@ -619,7 +625,7 @@ function renderMCharts(){
   var gx=IMP.xau.length>0,dx=IMP.dxy.length>0;
   var gts="";try{var gu=+localStorage.getItem("ghub:impupd");if(gu)gts=new Date(gu).toLocaleTimeString("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"2-digit",hour12:true})+" Perth"}catch(e){}
   var gfut=false;try{gfut=localStorage.getItem("ghub:goldsym")==="GC=F"}catch(e){}
-  drawGoldBars(slot(),{title:gx&&gfut?"Gold, COMEX futures (GC=F)":"Gold, XAUUSD spot",sub:gx?(gfut?"Yahoo has no spot gold feed, so this is gold futures: close to spot, usually a little higher. ":"")+"Daily closes; the last bar is the live price, refreshed every 30 minutes while this page is open."+(gts?" Updated "+gts+".":""):"Levels reported in news on the dates shown, not daily closes. Connect the price relay below to get daily bars that refresh every 30 minutes.",pts:goldPts(),events:EVENTS});
+  drawGoldBars(slot(),{title:gx&&gfut?"Gold, COMEX futures (GC=F)":"Gold, XAUUSD spot",sub:gx?(gfut?"Yahoo has no spot gold feed, so this is gold futures: close to spot, usually a little higher. ":"")+"Daily closes; the last bar is the live price, refreshed every 30 minutes while this page is open."+(gts?" Updated "+gts+".":""):"Levels reported in news on the dates shown, not daily closes. Connect the price relay below to get daily bars that refresh every 30 minutes.",modes:(function(){var g=goldPts();return gx&&g.length>12?[{l:"12 weeks",pts:weeklyPts(g).slice(-12)},{l:"10 days",pts:g.slice(-10)},{l:"30 days",pts:g.slice(-30)}]:[{l:"",pts:g}]})(),events:EVENTS});
   drawChart(slot(),{title:"Dollar performance",sub:dx?"DXY daily close, from your imported file":"Fed trade-weighted broad index (FRED), lags about a week. Import DXY daily closes above for the real DXY.",series:[{name:dx?"DXY":"Broad dollar index",color:"#534ab7",pts:usdPts()}],yfmt:function(v){return v.toFixed(1)},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"10-year yield and real yield",sub:"Treasury and FRED, daily. Markers show events.",series:[{name:"10-yr yield",color:"#378add",pts:seriesPts("y10")},{name:"10-yr real yield",color:"#ba7517",pts:seriesPts("real10")}],yfmt:function(v){return v.toFixed(2)+"%"},ranges:true,range:90,events:EVENTS});
   drawChart(slot(),{title:"Gold managed money net long, CFTC",sub:"Weekly positions of speculators in COMEX gold futures",series:[{name:"Net long",color:"#0f6e56",pts:mmPts()},{name:"Long",color:"#378add",pts:mmFull(2)},{name:"Short",color:"#a32d2d",pts:mmFull(3)}],yfmt:function(v){return Math.round(v/1000)+"k"},ranges:true,range:180,legend:true});
