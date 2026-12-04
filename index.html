@@ -43,6 +43,7 @@ a.kpi.evk{display:block !important;text-decoration:none;color:var(--ink);cursor:
 .evo{margin-top:6px;font-size:12px;line-height:1.4;color:var(--mute)}.evo b{color:var(--ink)}.evo .act{display:block;margin:2px 0 4px;padding:5px 8px;border-radius:8px;background:rgba(29,158,117,.2);color:var(--ink);font-weight:700;font-size:12.5px}.evo .wait{display:block;margin:2px 0 4px;font-style:italic}
 .evg{margin:4px 0 6px}.evg .gh{font-weight:800;font-size:13px;padding:5px 8px;border-radius:8px}.evg .gh.down{background:rgba(224,36,36,.22);color:#ff7b7b}.evg .gh.up{background:rgba(29,158,117,.25);color:#4fd1a1}.evg .gh.flat,.evg .gh.wait{background:var(--graybg);color:var(--mute);font-weight:600}.evg .gn{font-size:11.5px;margin-top:3px;line-height:1.35}
 .evk.done{border:1px solid var(--line);border-top:3px solid #8a8a8a;background:transparent}.evk.done .kv,.evk.done .kd,.evk.done .evo,.evk.done .evo b{color:var(--mute)}.evk.done .evo .act{background:var(--graybg);color:var(--mute)}.evk.done .evg .gh{background:var(--graybg);color:var(--mute)}.evk.done .evgo{background:var(--graybg);color:var(--mute);border-color:var(--line)}
+.nwrap:empty{display:none}.nout{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 12px;background:var(--graybg)}.nout h3{margin:0 0 6px;font-size:15px}.nout .nr{font-size:13px;line-height:1.5;margin:5px 0}.nout .np{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;background:var(--card);border:1px solid var(--line)}.nout .np.live{background:#e02424;color:#fff;border-color:#9b1c1c}.nout .nd{font-weight:800;border-radius:6px;padding:1px 7px}.nout .nd.up{background:rgba(29,158,117,.25);color:#4fd1a1}.nout .nd.down{background:rgba(224,36,36,.22);color:#ff7b7b}.nout .nd.flat{background:var(--card);color:var(--mute)}.nout .nsc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.nout .nsc div{flex:1 1 180px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;background:var(--card)}.nout .nsc b{display:block}.nout .nb2{border-left:4px solid #8a8a8a;padding:6px 10px;margin:8px 0 2px;background:var(--card);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5}.nout .nb2.up{border-left-color:#1d9e75}.nout .nb2.down{border-left-color:#e02424}.newsflag:empty{display:none}.newsflag{margin:10px auto 0;max-width:620px;text-align:center;font-size:13px;border:1px dashed var(--line);border-radius:10px;padding:7px 12px}.newsflag .nd{font-weight:800;border-radius:6px;padding:1px 7px}.newsflag .nd.up{background:rgba(29,158,117,.25);color:#4fd1a1}.newsflag .nd.down{background:rgba(224,36,36,.22);color:#ff7b7b}.evk.done .evg .gh.up{background:rgba(29,158,117,.25);color:#4fd1a1}.evk.done .evg .gh.down{background:rgba(224,36,36,.22);color:#ff7b7b}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -286,7 +287,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="kpis" id="kpis"></div>
 <h2 id="pathway">The daily reading pathway</h2>
 <svg class="flow" id="flow" viewBox="0 0 640 770" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
-<p class="note" style="text-align:center;margin-top:14px">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p><div id="chgbk" class="chgbk"></div>
+<p class="note" style="text-align:center;margin-top:14px">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p><div id="newsflag" class="newsflag"></div><div id="chgbk" class="chgbk"></div>
 
 <div class="rgrid">
 <div>
@@ -839,7 +840,7 @@ function figWrap(cart){
   var id="fw"+(++FIGN),G="#1d9e75",R="#d6453d",Y="#8a8a8a",O="#d49a2a";
   var src=[["bls","Jobs, inflation"],["eia","Oil and refineries"],["fed","Fed and rates"],["tsy","Treasury yields"],["cftc","Gold positioning"]];
   var D=window.DATA||{},key={};
-  try{if(D.jobs)key.bls="+"+fN(D.jobs.payrolls)+" jobs, unemp "+D.jobs.unemp+"%"}catch(e){}
+  try{if(D.jobs)key.bls=(D.jobs.payrolls>=0?"+":"\u2212")+fN(Math.abs(D.jobs.payrolls))+" jobs, unemp "+Number(D.jobs.unemp).toFixed(1)+"%"}catch(e){}
   try{if(D.eia)key.eia="crude stocks "+fSg(D.eia.chg[0][1],1)+"m bbl"}catch(e){}
   try{if(D.fedvote)key.fed=D.fedvote.range[0].toFixed(2)+"% to "+D.fedvote.range[1].toFixed(2)+"%"}catch(e){}
   try{if(D.series){var y=D.series.y10.filter(function(x){return x!=null});key.tsy="10-yr "+y[y.length-1].toFixed(2)+"%"}}catch(e){}
@@ -857,6 +858,16 @@ function figWrap(cart){
   s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="'+(bx-3)+'" y="'+by+'" width="6" height="96" fill="#8a5a2b"/><path d="M'+(bx-34)+' 258h68v10h-68z" fill="#8a5a2b"/><circle cx="'+bx+'" cy="'+by+'" r="7" fill="#f2c94c"/><line x1="'+lx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+rx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke-width="5" stroke-linecap="round"/></g>';
   function pan(x,y,col,n,t){return '<g stroke="'+FINK+'" stroke-width="2"><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x-26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><path d="M'+(x-32).toFixed(1)+' '+(y+40).toFixed(1)+'h64a32 20 0 0 1-64 0z" fill="'+col+'" stroke-width="2.5" stroke-linejoin="round"/></g>'+fT(x.toFixed(1),(y+38).toFixed(1),n,{s:14,w:800,c:"#fff"})+fT(x.toFixed(1),(y+72).toFixed(1),t,{s:11})}
   s+=pan(lx,ly,R,c.bear,"Gold down")+pan(rx,ry,G,c.bull,"Gold up");
+  var ns=window.__evState&&window.__evState();
+  if(ns){var tr=ns.trend,post=ns.mode==="post",ad=null,dc={up:G,down:R,flat:Y},dn={up:"\u25B2 bullish",down:"\u25BC bearish",flat:"\u25AC flat"};
+    if(post)ad=(ns.after&&ns.after.dir!=="flat")?ns.after.dir:(ns.pp.g||null);
+    var ttl=String(ns.ev[1]).replace(/^(November|December|October)\s+/i,"").slice(0,22);
+    var bc=tr?dc[tr.dir]:Y,ac=ad?dc[ad]:Y;
+    s+='<rect x="258" y="12" width="104" height="46" rx="8" fill="'+bc+'" fill-opacity=".14" stroke="'+bc+'" stroke-width="2"/>'+fT(310,28,"Gold before news",{s:10.5,w:600,op:.85})+fT(310,47,tr?dn[tr.dir]:"n/a",{s:13,w:800,c:bc});
+    s+='<rect x="368" y="12" width="104" height="46" rx="8" fill="'+ac+'" fill-opacity=".14" stroke="'+ac+'" stroke-width="2"/>'+fT(420,28,ttl,{s:10.5,w:600,op:.85})+fT(420,47,post?(ad?dn[ad]:"waiting"):"due "+(ns.bd>3600000?Math.floor(ns.bd/3600000)+"h":Math.ceil(ns.bd/60000)+"m"),{s:13,w:800,c:ac});
+    if(tr&&tr.dir!=="flat")s+=fAr(id,"M310 62L"+(tr.dir==="down"?(lx+2).toFixed(1)+" "+(ly+12).toFixed(1):(rx-2).toFixed(1)+" "+(ry+12).toFixed(1)),bc);
+    if(post&&ad&&ad!=="flat")s+=fAr(id,"M420 62L"+(ad==="down"?(lx+8).toFixed(1)+" "+(ly+8).toFixed(1):(rx-2).toFixed(1)+" "+(ry+8).toFixed(1)),ac)}
+
   s+=fT(bx,288,"Neutral reads: "+c.neutral,{s:11,w:600,op:.8});
   s+=fT(bx,303,"Your composite",{s:12,w:600});
   s+=fT(bx,319,lean,{s:13,w:800,c:sc<=-2?R:(sc>=2?G:O)});
@@ -1247,6 +1258,7 @@ function buildSession(S,i){
   var st=statusOf(i),ss=sess(S.id),minw=S.wrap?WRAPW:MINW;
   var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
   card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[(HICO[S.id]||"")+" "+S.n+". "+S.title,h("span",{"class":"stamp src",text:pubTxt(S.id)}),h("span",{"class":"stamp rd",text:ss.updatedAt?"Your read: updated "+stampTxt(ss.updatedAt):"Your read: not yet today"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
+  if(S.wrap){card.appendChild(h("div",{id:"newsout","class":"nwrap"}))}
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
   var disabled=ss.revealed;
   var sgrid=h("div",{"class":"sgrid"+(S.wrap?" one":"")}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
@@ -1306,7 +1318,7 @@ function buildSession(S,i){
   Rr.appendChild(ta);Rr.appendChild(meter);
   if(!disabled)Rr.appendChild(btn);
   paint();
-  if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);if(S.wrap){Rr.appendChild(criticalBlock())}detail.classList.add("reveal");card.appendChild(detail)}
+  if(ss.revealed){var rp=revealPanel(S,ss);var vb=rp.firstChild,detail=rp.lastChild;Rr.appendChild(vb);detail.classList.add("reveal");card.appendChild(detail)}
   return card;
 }
 function refreshBtn(){SESSIONS.forEach(function(S){var f=window["__paint_"+S.id];if(f&&!sess(S.id).revealed)f()})}
@@ -1615,6 +1627,83 @@ try{setSave("Saved in this browser")}catch(e){}
       if(pp.e){var l2=document.createElement("div");l2.title=pp.e;l2.innerHTML="<b>Expected:</b> ";l2.appendChild(document.createTextNode(sh(pp.e)));ev.appendChild(l2)}}
     t.querySelector(".evgo").textContent=bd<=0?(done?"Open source page \u203A":"Open live data and outcome \u203A"):(s<=600?"Open live data \u203A":"Open source page \u203A")}
   window.__evFill=fillTile;
+
+  function perthDayStart(ts){var k=new Date(ts+7200000);k.setUTCHours(0,0,0,0);return k.getTime()-7200000}
+  function dkf(ts){return new Date(ts+7200000).toISOString().slice(0,10)}
+  function xsArr(){return (typeof IMP!=="undefined"&&IMP.xau)||[]}
+  function goldWin(t0){var xs=xsArr(),now=Date.now(),end=Math.min(t0,now),start=perthDayStart(end),prev=null,inday=[];
+    xs.forEach(function(q){if(q[0]<start)prev=q;else if(q[0]<=end)inday.push(q)});
+    var ref=prev||inday[0],last=inday.length?inday[inday.length-1]:null;if(!ref||!last||last===ref)return null;
+    var df=last[1]-ref[1];return {dir:Math.abs(df)<3?"flat":(df>0?"up":"down"),diff:df,ref:ref[1],last:last[1],prev:!!prev}}
+  function goldAfter(t0){var xs=xsArr(),base=null,last=xs.length?xs[xs.length-1]:null;xs.forEach(function(q){if(q[0]<=t0)base=q});
+    if(!base||!last||last[0]<=t0)return null;var df=last[1]-base[1];return {dir:Math.abs(df)<3?"flat":(df>0?"up":"down"),diff:df,base:base[1],last:last[1],at:last[0]}}
+  function mergedPP(ev){var pp=Object.assign({},ev[4]||{}),lo=LIVEOUT[ev[0]];if(!pp.a&&lo){pp.a=lo.a;pp.g=pp.g||lo.g;pp.gn=pp.gn||lo.gn}return pp}
+  function evState(){var now=Date.now(),tdy=dkf(now),past=null,fut=null;
+    EV.forEach(function(e){var ts=Date.parse(e[0]),d=ts-now;
+      if(d<=0){if(dkf(ts)===tdy&&(e[3]||(e[4]&&e[4].a)||LIVEOUT[e[0]])&&(!past||ts>Date.parse(past[0])))past=e}
+      else if(e[3]&&(dkf(ts)===tdy||d<=2*3600000)&&(!fut||ts<Date.parse(fut[0])))fut=e});
+    var ev=null,mode=null;
+    if(fut&&Date.parse(fut[0])-now<=2*3600000){ev=fut;mode="pre"}else if(past){ev=past;mode="post"}else if(fut){ev=fut;mode="watch"}
+    if(!ev)return null;var t0=Date.parse(ev[0]);
+    return {ev:ev,mode:mode,bd:t0-now,t0:t0,inf:info(ev),pp:mergedPP(ev),trend:goldWin(t0),after:t0<=now?goldAfter(t0):null}}
+  window.__evState=evState;
+  function scen(t){t=t||"";
+    if(/jobs|payroll|employment/i.test(t))return [["Stronger than forecast","down","Dollar and yields rise, so gold usually falls."],["In line with forecast","flat","Little surprise, small move."],["Weaker than forecast","up","Dollar and yields ease, so gold usually rises."]];
+    if(/cpi|ppi|inflation|pce/i.test(t))return [["Hotter than forecast","down","More Fed hike bets, so dollar and yields rise and gold usually falls."],["In line with forecast","flat","Little surprise, small move."],["Cooler than forecast","up","Fewer hike bets, so gold usually rises."]];
+    if(/fomc|fed/i.test(t))return [["Hike plus more hikes signalled","down","Dollar and yields up, gold down."],["Hike, but 'we may be done'","up","Dollar and yields down, gold up."],["Hold (surprise)","up","Dollar down sharply, gold up sharply."]];
+    if(/petroleum|crude|eia/i.test(t))return [["Big crude draw","down","Oil up, inflation fears up, gold pressured."],["Little change","flat","Small move."],["Big crude build","up","Oil down, inflation fears ease, gold supported."]];
+    if(/auction|treasury|bond|note/i.test(t))return [["Weak auction (a 'tail')","down","Yields jump, gold usually falls."],["Normal auction","flat","Small move."],["Strong auction","up","Yields ease, gold usually rises."]];
+    return [["Above forecast","flat","Check the source."],["In line","flat","Small move."],["Below forecast","flat","Check the source."]]}
+  var DL={up:"\u25B2 UP",down:"\u25BC DOWN",flat:"\u25AC little changed"};
+  function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
+  function sh2(s){return String(s).replace(/\s*\([^)]*\)\s*$/,"")}
+  function money(n){return "$"+Math.abs(Math.round(n)).toLocaleString("en-US")}
+  function buildNews(st){
+    var d=el("div","nout"),ev=st.ev,pp=st.pp,lt=new Date(st.t0).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"});
+    var hd=el("h3",null,"News event today: "+ev[1]+" ("+lt+" Perth)"),pill=el("span","np");
+    if(st.mode==="post"){var ageM=Math.floor(-st.bd/60000);pill.textContent=ageM<15?"LIVE (+"+ageM+" min)":"Final";if(ageM<15)pill.className+=" live"}
+    else{var s=Math.ceil(st.bd/1000);pill.textContent=s>=3600?"in "+Math.floor(s/3600)+"h "+two(Math.floor((s%3600)/60))+"m":"in "+two(Math.floor(s/60))+":"+two(s%60)}
+    hd.appendChild(pill);d.appendChild(hd);
+    var tr=st.trend,r1=el("div","nr");r1.appendChild(document.createTextNode("Gold before the news: "));
+    if(tr){var b=el("span","nd "+tr.dir,tr.dir==="up"?"\u25B2 bullish":(tr.dir==="down"?"\u25BC bearish":"\u25AC flat"));r1.appendChild(b);r1.appendChild(document.createTextNode(" ("+(tr.diff>=0?"up ":"down ")+money(tr.diff)+" from "+money(tr.ref)+" to "+money(tr.last)+(tr.prev?", since the previous close":", since the Perth day began")+").")) }
+    else r1.appendChild(document.createTextNode("price data has not loaded yet (it comes from your Yahoo relay)."));
+    d.appendChild(r1);
+    var sc=scen(ev[1]);
+    if(st.mode==="watch"){d.appendChild(el("div","nr","The prediction for this event opens 2 hours before the release, at "+new Date(st.t0-2*3600000).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"})+" Perth."))}
+    if(st.mode==="pre"||st.mode==="watch"&&false){
+      var p=ev[4]||{};if(p.p||p.e)d.appendChild(el("div","nr",(p.e?"Forecast: "+sh2(p.e)+". ":"")+(p.p?"Previous: "+sh2(p.p)+".":"")));
+      d.appendChild(el("div","nr","What the news is likely to do to gold (markets react to the surprise against the forecast, not the number alone):"));
+      var g=el("div","nsc");sc.forEach(function(x){var c=el("div");c.appendChild(el("b",null,x[0]));var sp=el("span","nd "+x[1],x[1]==="up"?"\u25B2 Gold up":(x[1]==="down"?"\u25BC Gold down":"\u25AC Little change"));c.appendChild(sp);c.appendChild(document.createTextNode(" "+x[2]));g.appendChild(c)});d.appendChild(g);
+      if(tr&&tr.dir!=="flat"){var rev=tr.dir==="down"?"up":"down",rs=sc.filter(function(x){return x[1]===rev})[0],cs=sc.filter(function(x){return x[1]===tr.dir})[0];
+        d.appendChild(el("div","nb2 "+tr.dir,"Going in, gold is "+(tr.dir==="down"?"falling":"rising")+" on the day. "+(rs?"A result that reverses it: "+rs[0].toLowerCase()+". ":"")+(cs?"One that extends it: "+cs[0].toLowerCase()+".":"")))}}
+    if(st.mode==="post"){
+      var o=el("div","nb2 "+(pp.g||""));o.appendChild(el("b",null,"Outcome: "));o.appendChild(document.createTextNode(pp.a?pp.a:"waiting for the numbers..."));d.appendChild(o);
+      var af=st.after,fd=(af&&af.dir!=="flat")?af.dir:(pp.g||null);
+      var r2=el("div","nr");r2.appendChild(document.createTextNode("Typical reaction: "));r2.appendChild(el("span","nd "+(pp.g||"flat"),pp.g?DL[pp.g]:"unknown yet"));
+      if(af){r2.appendChild(document.createTextNode("   Actual price since the release: "));r2.appendChild(el("span","nd "+af.dir,(af.diff>=0?"\u25B2 ":"\u25BC ")+money(af.diff)+" to "+money(af.last)))}
+      else r2.appendChild(document.createTextNode("   Live price since the release has not loaded yet."));
+      d.appendChild(r2);
+      if(fd){var bef=tr?tr.dir:null,rv=bef&&bef!=="flat"&&fd!=="flat"&&bef!==fd,txt;
+        if(rv)txt="The news reversed the day: gold was "+(bef==="down"?"falling":"rising")+" before the release and the market is now driving it "+(fd==="up"?"UP":"DOWN")+". Lean for the rest of the day: "+(fd==="up"?"up while price holds above":"down while price stays below")+" the pre-release level"+(af?" ("+money(af.base)+")":"")+"; a move back through it means the reversal has failed.";
+        else if(bef&&bef===fd)txt="The news confirmed the day's direction ("+(fd==="up"?"up":"down")+"). Lean for the rest of the day: keep following that direction unless price breaks back through the pre-release level"+(af?" ("+money(af.base)+")":"")+".";
+        else txt="Lean for the rest of the day: "+(fd==="up"?"up":(fd==="down"?"down":"sideways"))+", from the typical reaction to this outcome. Confirm it against live price.";
+        if(af&&pp.g&&af.dir!=="flat"&&af.dir!==pp.g)txt="Price is moving "+(af.dir==="up"?"UP":"DOWN")+" even though this outcome usually points "+(pp.g==="up"?"up":"down")+", so the market is looking past the headline. Follow price. "+txt;
+        d.appendChild(el("div","nb2 "+fd,txt))}}
+    d.appendChild(el("div","nr","This is a lean based on the usual reaction and the live price, not a forecast."));
+    return d}
+  var nkey="";
+  function newsFill(){
+    var box=document.getElementById("newsout"),flag=document.getElementById("newsflag"),st=null;
+    try{st=evState()}catch(e){}
+    if(flag){if(st){var ad=st.after&&st.after.dir!=="flat"?st.after.dir:st.pp.g,txt;
+        if(st.mode==="post"&&ad){flag.innerHTML="";flag.appendChild(document.createTextNode("News event today: "+st.ev[1]+". Gold after the news: "));flag.appendChild(el("span","nd "+ad,DL[ad]))}
+        else{flag.textContent="Watch for the news event today: "+st.ev[1]+" ("+new Date(st.t0).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"})+" Perth)."}}
+      else flag.textContent=""}
+    if(!box)return;
+    if(!st){if(box.firstChild){box.textContent="";nkey=""}return}
+    var k=[st.mode,st.ev[0],Math.floor(st.bd/60000),st.pp.a||"",st.pp.g||"",st.trend?Math.round(st.trend.diff):"",st.after?Math.round(st.after.diff):""].join("|");
+    if(k===nkey&&box.firstChild)return;nkey=k;box.textContent="";box.appendChild(buildNews(st))}
+  window.__newsFill=newsFill;
   var key="";
   function tick(){
     var now=Date.now(),best=null,bd=0;
@@ -1653,7 +1742,7 @@ try{setSave("Saved in this browser")}catch(e){}
       LIVEOUT[ev[0]]={a:s+" (BLS, live)",g:g,gn:gn};fillTile()}).catch(function(){})}
   var lastPull=0;
   function pull(){if(!inWin()||Date.now()-lastPull<20000)return;lastPull=Date.now();var s=document.createElement("script");s.src="data.js?t="+Date.now();s.onload=function(){try{EV=(window.DATA&&DATA.cal)||EV;fillTile()}catch(e){}s.remove()};s.onerror=function(){s.remove()};document.head.appendChild(s)}
-  function both(){tick();fillTile();pull();try{tryBls()}catch(e){}}
+  function both(){tick();fillTile();pull();try{tryBls()}catch(e){}try{newsFill()}catch(e){}}
   both();setInterval(both,1000);
 })();
 </script>
