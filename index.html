@@ -226,6 +226,19 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 @keyframes cbob{50%{transform:translateY(-6px)}}
 @keyframes cpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.cav,.cbub,.cchip{animation:none}}
+
+.jv{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.jvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.jvt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.jvt b{font-size:20px;line-height:1.2}.jvt span{font-size:12px;color:var(--mute)}
+.jvh{font-weight:600;font-size:13px;margin-top:4px}
+.jvb{display:grid;grid-template-columns:minmax(110px,200px) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.jvb i{display:block;height:16px;border-radius:8px}.jvb b{font-variant-numeric:tabular-nums}
+.jvn{font-size:12px;color:var(--mute)}
+.jv.cart .jvt{background:#fff;border:2.5px solid #2b2a33;color:#2b2a33}.jv.cart .jvt span{color:#5a5864}
+.jv.cart .jvb i{border:2px solid #2b2a33;height:20px}.jv.cart .jvn{color:#5a5864}
+.cpn.wide{grid-column:1/-1}
+@media(max-width:600px){.jvb{grid-template-columns:1fr auto}.jvb i{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -313,8 +326,8 @@ var SESSIONS = [
    prompts:["Which release came out most recently and what was its headline number?","Is core inflation rising or falling month to month?","What happened to payrolls, unemployment and wages?","Was it hotter or cooler than forecast? (Look up the consensus on an economic calendar.)","What does this suggest the Fed will do next?"],
    out:{ head:"Inflation is running hot and hiring is solid, so the data argues for the Fed to keep hiking.",
      points:["October CPI rose 0.4% on the month (September was +0.6%); core rose 0.3%. BLS could not publish 12-month changes because October 2025 data was not collected during a funding lapse, so lean on the monthly numbers.","October jobs report: payrolls +165,000, unemployment 4.1%, average hourly earnings +$0.14 (preliminary).","October PPI +0.3% (goods +0.5%, services +0.2%); import prices +1.1%.","Context: September PCE inflation was 3.6% headline and 3.1% core, well above the Fed's 2% target.","Next: JOLTS Tue 1 Dec, jobs report Fri 4 Dec (9:30 pm Perth), CPI Thu 10 Dec (9:30 pm Perth)."],
-     table:[["Data versus forecast","Dollar","Yields","Gold"],["Hotter than forecast","Up","Up","Down"],["Cooler than forecast","Down","Down","Up"],["In line","Little change","Little change","Follows the trend"]],
-     keys:[["core inflation",/core/i],["versus forecast",/forecast|expect|consensus|surprise|beat|miss/i],["jobs and wages",/payroll|jobs|wage|earning|unemployment/i],["link to the Fed",/fed|hike|rate/i],["gold, dollar or yields",/gold|dollar|yield/i]] } },
+     table:[["Data versus forecast","Dollar","Yields","Gold"],["Hotter than forecast","Up","Up","Down"],["Cooler than forecast","Down","Down","Up"],["Jobs and pay stronger than forecast","Up","Up","Down"],["Jobs and pay weaker than forecast","Down","Down","Up"],["In line","Little change","Little change","Follows the trend"]],
+     keys:[["core inflation",/core/i],["versus forecast",/forecast|expect|consensus|surprise|beat|miss/i],["jobs",/payroll|jobs|unemployment/i],["pay",/wage|earning|pay/i],["where the hiring was",/business services|professional|manufactur|health/i],["link to the Fed",/fed|hike|rate/i],["gold, dollar or yields",/gold|dollar|yield/i]] } },
  { id:"eia", n:2, title:"Energy Information Administration: oil inventories", box:"2 EIA",
    links:[["Weekly Petroleum Status Report","https://www.eia.gov/petroleum/supply/weekly/","Wednesdays 10:30 am ET (11:30 pm Perth)"],["Release schedule","https://www.eia.gov/petroleum/supply/weekly/schedule.php","Check for holiday shifts"]],
    prompts:["Did crude inventories rise or fall, and by how much versus expectations?","Which way is oil heading and why?","How could oil prices change inflation expectations and Fed thinking?"],
@@ -688,10 +701,24 @@ function drawBars(host,cfg){
 }
 function localDays(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ghub:")===0){var v=lsGet(k);if(v&&v.date)out.push(v)}}}catch(e){}return out.sort(function(a,b){return a.date<b.date?-1:1})}
 function usdPts(){return IMP.dxy.length?IMP.dxy:seriesPts("usd")}
+
+function jobsView(cart){
+  var J=window.DATA&&DATA.jobs;if(!J)return null;
+  function N(n){return n.toLocaleString("en-US")}
+  var wrap=h("div",{"class":"jv"+(cart?" cart":"")}),st=h("div",{"class":"jvs"});
+  [["Jobs added","+"+N(J.payrolls),"October payrolls"],["Unemployment",J.unemp+"%","Participation "+J.lfpr+"%"],["Pay per hour","$"+J.ahe.toFixed(2),"+"+Math.round(J.ahe_chg*100)+"¢ (+"+J.ahe_pct+"%) in the month"],["Pay over 12 months","+"+J.ahe_yoy+"%","average hourly earnings"]].forEach(function(t){
+    st.appendChild(h("div",{"class":"jvt"},[h("span",{text:t[0]}),h("b",{text:t[1]}),h("span",{text:t[2]})]))});
+  wrap.appendChild(st);
+  wrap.appendChild(h("div",{"class":"jvh",text:"Where the hiring was (jobs added)"}));
+  var mx=Math.max.apply(null,J.ind.map(function(x){return x[1]})),cols=["#378add","#1d9e75","#d49a2a","#7f6fd6"];
+  J.ind.forEach(function(x,i){wrap.appendChild(h("div",{"class":"jvb"},[h("span",{text:x[0]}),h("i",{style:"width:"+Math.max(4,Math.round(x[1]/mx*100))+"%;background:"+cols[i%cols.length]}),h("b",{text:"+"+N(x[1])})]))});
+  var rv=J.rev.map(function(r){return r[0]+" +"+N(r[1])+" (to +"+N(r[2])+")"}).join(", ");
+  wrap.appendChild(h("div",{"class":"jvn",text:"Earlier months revised up: "+rv+". "+(J.note||"")}));
+  return wrap}
 function sideCharts(S,host){
   function slot(){var d=h("div");host.appendChild(d);return d}
   var id=S.id,D=window.DATA||{};
-  if(id==="bls"){drawBars(slot(),{title:"Consumer prices, month on month (%)",sub:"Latest CPI releases, BLS",items:(D.cpi||[]).map(function(c){return {l:c[0],v:c[1]}}),fmt:function(v){return v.toFixed(1)+"%"},color:"#378add"})}
+  if(id==="bls"){drawBars(slot(),{title:"Consumer prices, month on month (%)",sub:"Latest CPI releases, BLS",items:(D.cpi||[]).map(function(c){return {l:c[0],v:c[1]}}),fmt:function(v){return v.toFixed(1)+"%"},color:"#378add"});var jvv=jobsView(false);if(jvv)slot().appendChild(h("div",{"class":"chartcard"},[h("b",{text:"Jobs report: "+DATA.jobs.month}),h("div",{"class":"note",text:"BLS Employment Situation, released "+DATA.jobs.released}),jvv]))}
   else if(id==="eia"){var it=[];localDays().forEach(function(d){var x=d.s&&d.s.eia&&d.s.eia.k&&d.s.eia.k.crude;var n=parseFloat(x);if(!isNaN(n))it.push({l:d.date.slice(5),v:n})});
     if(it.length)drawBars(slot(),{title:"Crude inventory change you recorded (million barrels)",sub:"From your journal, one bar per day",items:it.slice(-8),fmt:function(v){return (v>0?"+":"")+v},color:"#ba7517"});
     else drawEmpty(slot(),"Crude inventory change you recorded","This chart fills in from the numbers you capture each day. The EIA page has no history chart on the scan, so your own readings build it.")}
@@ -734,7 +761,7 @@ function renderMCharts(){
 }
 
 var CHK={
- bls:[["Inflation (CPI or core)",/cpi|core|inflation|prices/i,"Say what CPI or core inflation did and whether it is speeding up or slowing.",/CPI|core/],["Jobs (payrolls, unemployment or wages)",/payroll|unemployment|jobs|wage|earning|hiring/i,"Say what the jobs report showed for hiring, unemployment or pay.",/payroll|jobs/i],["Versus forecast (the surprise)",/forecast|consensus|expect|surprise|hotter|cooler|hot\b|cool\b|beat|missed/i,"Markets react to the surprise against the forecast, not the number alone. Say whether it was hotter or cooler than expected.",null],["The Fed and rates",/fed|hike|rate/i,"Link the data to what the Fed might do next.",/Fed|hike/],["Gold, dollar or yields",/gold|dollar|yield/i,"Finish the chain: what this means for yields, the dollar and then gold.",null]],
+ bls:[["Inflation (CPI or core)",/cpi|core|inflation|prices/i,"Say what CPI or core inflation did and whether it is speeding up or slowing.",/CPI|core/],["Jobs (payrolls or unemployment)",/payroll|unemployment|jobs|hiring|hired|employment/i,"Say how many jobs were added and what the unemployment rate was.",/payrolls/i],["Pay (wages and hourly earnings)",/wage|earning|\bpay\b|paycheck|hourly|salar/i,"Say what happened to pay: average hourly earnings, and whether faster pay adds to inflation pressure.",/earnings/i],["Where the hiring was (business services, manufacturing)",/business services|professional|corporate|manufactur|health ?care|industr|sector|transport|warehous/i,"Name which industries added jobs: professional and business services led, then health care, transport and manufacturing.",/Where the hiring/],["Versus forecast (the surprise)",/forecast|consensus|expect|surprise|hotter|cooler|hot\b|cool\b|beat|missed/i,"Markets react to the surprise against the forecast, not the number alone. Say whether it was hotter or cooler than expected.",null],["The Fed and rates",/fed|hike|rate/i,"Link the data to what the Fed might do next.",/Fed|hike/],["Gold, dollar or yields",/gold|dollar|yield/i,"Finish the chain: what this means for yields, the dollar and then gold.",null]],
  eia:[["Inventories (draw or build)",/inventor|draw|build|stocks?\b/i,"Say whether crude and fuel stocks drew down or built up.",/stocks|draw/i],["Oil price direction",/oil|crude|brent|wti|price/i,"Say which way oil prices are heading.",/Brent|oil/i],["Inflation link",/inflation|cpi|prices|energy/i,"Oil reaches gold through inflation: higher energy prices feed broad inflation.",/inflation|prices/i],["The Fed, rates or yields",/fed|hike|rate|yield|dollar/i,"Finish the chain: inflation worries push the Fed, yields and the dollar, which then hit gold.",/Fed/]],
  fed:[["The vote or dissent",/vote|dissent|10-2|12-0|unanim|split/i,"Say how the committee voted and who disagreed.",/vote|dissent/i],["The rate level or the hike",/hike|3\.75|4\.00|4%|rate/i,"State the current rate range and whether the Fed hiked or held.",/hike|3\.75/i],["Minutes or the room discussion",/minute|discussion|participants|committee|room/i,"Say what the minutes reveal about how the room is leaning.",/Minutes/],["Tone (hawkish or dovish)",/hawk|dove|dovish|tone|price stability/i,"Call the tone: hawkish means more hikes, dovish means cuts or pause.",/Warsh|stressed/i],["December meeting or the dot plot",/dec|december|dot|projection/i,"Say what is expected at the December meeting and why the dot plot matters.",/9 Dec|December|dot plot/i]],
  tsy:[["10-year yield level or move",/10[- ]?y|10[- ]?year|yield/i,"Give the 10-year yield level and whether it rose or fell.",/10-year yield/],["Real yield",/real/i,"Mention the real yield (the 10-year yield after inflation), gold's main rival return.",/real yield/],["Direction over recent weeks",/up|down|rose|fell|higher|lower|rise|drop|peak|eased/i,"Say what yields did over the last few weeks, not just today.",/peak/i],["Auctions or demand",/auction|bid|tail|demand/i,"Mention Treasury auctions: a weak auction can push yields up quickly.",/Auctions/],["The link to gold",/gold/i,"Say what it means for gold: higher real yields are a headwind.",/gold/i]],
@@ -901,7 +928,7 @@ function cartoonReport(S,ss){
   // panel 3: what it means
   var rows=[];var hd=o.table[0];
   if(S.wrap){var ch=h("div",{"class":"cchain"});["Data","Fed","Yields","Dollar","Gold"].forEach(function(x,i){if(i)ch.appendChild(h("i",{text:"→"}));ch.appendChild(h("span",{"class":"cchip n",style:"animation-delay:"+(i*0.1)+"s",text:x}))});rows.push(ch)}
-  o.table.slice(1,5).forEach(function(r,ri){
+  o.table.slice(1,6).forEach(function(r,ri){
     var cc=h("div",{"class":"cc"});
     r.slice(1).forEach(function(cell,ci){cc.appendChild(h("div",{},[h("span",{"class":"k",text:hd[ci+1]}),cChip(cell,0.1*(ri+ci))]))});
     rows.push(h("div",{"class":"cwho"},[h("div",{"class":"cl",text:r[0]}),cc]))});
@@ -912,6 +939,7 @@ function cartoonReport(S,ss){
   if(j.miss.length){body.push(h("div",{"class":"cwho"},[h("div",{"class":"cl",text:"Look for next time"}),h("div",{"class":"cc"},j.miss.map(function(k,i){return h("span",{"class":"cchip n",style:"animation-delay:"+(i*0.1)+"s",text:k[0]})}))]))}
   else body.push(h("div",{"class":"cbub",text:"Nothing obvious left out. Check the numbers themselves."}));
   grid.appendChild(cPanel("4","How your read went",body));
+  if(S.id==="bls"){var jw=jobsView(true);if(jw){var pn=cPanel("5","Jobs, pay and where the hiring was",[jw]);pn.className+=" wide";grid.appendChild(pn)}}
   wrap.appendChild(grid);
   wrap.appendChild(h("p",{"class":"cnote",text:"Drawn automatically from this item's site summary and your score, so it changes with each daily refresh."}));
   return wrap}
