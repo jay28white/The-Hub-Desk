@@ -741,14 +741,14 @@ function jobsView(cart){
   var J=window.DATA&&DATA.jobs;if(!J)return null;
   function N(n){return n.toLocaleString("en-US")}
   var wrap=h("div",{"class":"jv"+(cart?" cart":"")}),st=h("div",{"class":"jvs"});
-  [["Jobs added","+"+N(J.payrolls),"October payrolls"],["Unemployment",J.unemp+"%","Participation "+J.lfpr+"%"],["Pay per hour","$"+J.ahe.toFixed(2),"+"+Math.round(J.ahe_chg*100)+"¢ (+"+J.ahe_pct+"%) in the month"],["Pay over 12 months","+"+J.ahe_yoy+"%","average hourly earnings"]].forEach(function(t){
+  [["Jobs added or lost",(J.payrolls>=0?"+":"\u2212")+N(Math.abs(J.payrolls)),J.month.split(" ")[0]+" payrolls"],["Unemployment",Number(J.unemp).toFixed(1)+"%","Participation "+J.lfpr+"%"],["Pay per hour","$"+J.ahe.toFixed(2),"+"+Math.round(J.ahe_chg*100)+"¢ (+"+J.ahe_pct+"%) in the month"],["Pay over 12 months","+"+J.ahe_yoy+"%","average hourly earnings"]].forEach(function(t){
     st.appendChild(h("div",{"class":"jvt"},[h("span",{text:t[0]}),h("b",{text:t[1]}),h("span",{text:t[2]})]))});
   wrap.appendChild(st);
-  wrap.appendChild(h("div",{"class":"jvh",text:"Where the hiring was (jobs added)"}));
-  var mx=Math.max.apply(null,J.ind.map(function(x){return x[1]})),cols=["#378add","#1d9e75","#d49a2a","#7f6fd6"];
-  J.ind.forEach(function(x,i){wrap.appendChild(h("div",{"class":"jvb"},[h("span",{text:x[0]}),h("i",{style:"width:"+Math.max(4,Math.round(x[1]/mx*100))+"%;background:"+cols[i%cols.length]}),h("b",{text:"+"+N(x[1])})]))});
-  var rv=J.rev.map(function(r){return r[0]+" +"+N(r[1])+" (to +"+N(r[2])+")"}).join(", ");
-  wrap.appendChild(h("div",{"class":"jvn",text:"Earlier months revised up: "+rv+". "+(J.note||"")}));
+  wrap.appendChild(h("div",{"class":"jvh",text:"Where jobs were added or lost"}));
+  var mx=Math.max.apply(null,J.ind.map(function(x){return Math.abs(x[1])})),cols=["#378add","#1d9e75","#d49a2a","#7f6fd6"];
+  J.ind.forEach(function(x,i){wrap.appendChild(h("div",{"class":"jvb"},[h("span",{text:x[0]}),h("i",{style:"width:"+Math.max(4,Math.round(Math.abs(x[1])/mx*100))+"%;background:"+(x[1]<0?"#d6453d":cols[i%cols.length])}),h("b",{text:(x[1]>=0?"+":"\u2212")+N(Math.abs(x[1]))})]))});
+  var rvs=J.rev.reduce(function(a,r){return a+r[1]},0),rv=J.rev.map(function(r){return r[0]+" "+(r[1]>=0?"+":"\u2212")+N(Math.abs(r[1]))+" (to "+(r[2]>=0?"+":"\u2212")+N(Math.abs(r[2]))+")"}).join(", ");
+  wrap.appendChild(h("div",{"class":"jvn",text:"Earlier months revised "+(rvs>=0?"up":"down")+": "+rv+". "+(J.note||"")}));
   return wrap}
 
 var FIGN=0,FINK="#2b2a33",FMON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -776,15 +776,15 @@ function figBls(cart){
   s+='<rect x="224" y="148" width="26" height="32" fill="#46535f"/></g>'+fT(237,198,"US employers",{s:12});
   s+=fAr(id,"M308 112C324 112 336 112 350 112",O);
   s+='<circle cx="396" cy="100" r="30" fill="#f2c94c" stroke="'+FINK+'" stroke-width="2.5"/><circle cx="396" cy="100" r="22" fill="none" stroke="'+FINK+'" stroke-width="1.5" opacity=".5"/>'+fT(396,111,"$",{s:30,w:800,c:FINK});
-  s+=fLab(72,146,"Jobs added","+"+fN(J.payrolls),[J.month+" payrolls"],G);
+  s+=fLab(72,146,"Jobs added or lost",(J.payrolls>=0?"+":"\u2212")+fN(Math.abs(J.payrolls)),[J.month+" payrolls"],J.payrolls>=0?G:"#d6453d");
   s+=fLab(396,146,"Pay per hour","$"+J.ahe.toFixed(2),["+"+Math.round(J.ahe_chg*100)+"¢ (+"+J.ahe_pct+"%) in the month","+"+J.ahe_yoy+"% over 12 months"],O);
-  s+='<rect x="162" y="208" width="150" height="24" rx="12" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".4"/>'+fT(237,225,"Unemployment "+J.unemp+"%",{s:12.5});
-  s+=fT(240,262,"Where the hiring was (jobs added)",{s:12});
-  var mx=Math.max.apply(null,J.ind.map(function(x){return x[1]})),cols=[B,G,O,"#7f6fd6"];
+  s+='<rect x="162" y="208" width="150" height="24" rx="12" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".4"/>'+fT(237,225,"Unemployment "+Number(J.unemp).toFixed(1)+"%",{s:12.5});
+  s+=fT(240,262,"Where jobs were added or lost",{s:12});
+  var mx=Math.max.apply(null,J.ind.map(function(x){return Math.abs(x[1])})),cols=[B,G,O,"#7f6fd6"];
   function sn(n){return n.replace(/professional and business services/i,"Prof. &amp; business").replace(/transportation and warehousing/i,"Transport &amp; storage").replace(/health care( and social assistance)?/i,"Health care").replace(/manufacturing/i,"Manufacturing")}
   J.ind.slice(0,4).forEach(function(x,i){var cx=60+i*120,k=/health/i.test(x[0])?"health":(/transport|ware/i.test(x[0])?"truck":(/manuf/i.test(x[0])?"factory":"brief"));
-    s+=fIcon(k,cx,284,cols[i])+fT(cx,310,sn(x[0]),{s:11})+fT(cx,325,"+"+fN(x[1]),{s:13,w:800,c:cols[i]})+'<rect x="'+(cx-45)+'" y="332" width="90" height="5" rx="2.5" fill="currentColor" fill-opacity=".14"/><rect x="'+(cx-45)+'" y="332" width="'+Math.max(5,Math.round(90*x[1]/mx))+'" height="5" rx="2.5" fill="'+cols[i]+'"/>'});
-  return fWrap(fSvg(345,"Jobs report: "+fN(J.payrolls)+" jobs added, pay $"+J.ahe.toFixed(2)+" an hour, unemployment "+J.unemp+"%",s),cart)}
+    s+=fIcon(k,cx,284,cols[i])+fT(cx,310,sn(x[0]),{s:11})+fT(cx,325,(x[1]>=0?"+":"\u2212")+fN(Math.abs(x[1])),{s:13,w:800,c:x[1]<0?"#d6453d":cols[i]})+'<rect x="'+(cx-45)+'" y="332" width="90" height="5" rx="2.5" fill="currentColor" fill-opacity=".14"/><rect x="'+(cx-45)+'" y="332" width="'+Math.max(5,Math.round(90*Math.abs(x[1])/mx))+'" height="5" rx="2.5" fill="'+(x[1]<0?"#d6453d":cols[i])+'"/>'});
+  return fWrap(fSvg(345,"Jobs report: "+fN(J.payrolls)+" jobs, pay $"+J.ahe.toFixed(2)+" an hour, unemployment "+J.unemp+"%",s),cart)}
 function figFed(cart){
   var F=window.DATA&&DATA.fedvote;if(!F)return null;var id="ff"+(++FIGN),O="#d49a2a",B="#378add",R="#d6453d",H="#7f8ea0";
   var s=fMk(id,O),n=F.hold+F.hike,x0=240-(n-1)*16;
