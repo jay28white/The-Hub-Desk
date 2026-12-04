@@ -34,6 +34,7 @@ p{margin:0 0 10px}
 .links a:hover .t{text-decoration:underline}
 .links .tick{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;flex:none;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--btnink)}
 .links a.opened .tick{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.nws{display:block;margin-top:4px}.nw{display:block;font-size:12px;color:var(--mute);line-height:1.35;padding:3px 0 3px 8px;border-left:2px solid var(--line);margin-top:3px}.nw b{color:var(--text,inherit);font-weight:600}.nw em{font-style:normal;opacity:.75}.nw.mp{border-left-color:var(--teal)}.nwa{display:block;font-size:11px;color:var(--mute);margin-top:4px;opacity:.8}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -1081,7 +1082,9 @@ function buildSession(S,i){
   if(S.links.length){
     function mkLink(l){
       var opened=ss.opened.indexOf(l[1])>=0;
-      var a=h("a",{href:l[1],target:"_blank",rel:"noopener","class":opened?"opened":""},[h("span",{"class":"tick",text:opened?"\u2713":""}),h("span",{},[h("span",{"class":"t",text:l[0]}),l[2]?h("small",{text:l[2]}):null])]);
+      var nw=(window.DATA&&DATA.news&&DATA.news[S.id]&&DATA.news[S.id].link===l[0])?DATA.news[S.id]:null,nl=null;
+      if(nw){nl=h("span",{"class":"nws"});nw.items.slice(0,4).forEach(function(it){var dt=new Date(it[0]+"T00:00:00Z");var ds=dt.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][dt.getUTCMonth()];nl.appendChild(h("span",{"class":"nw"+(/Monetary/.test(it[2])?" mp":"")},[h("b",{text:ds}),h("span",{text:" "+it[1]}),h("em",{text:" ("+it[2]+")"})]))});nl.appendChild(h("span",{"class":"nwa",text:"Latest headlines as of "+nw.asof+". Click to open the full list."}))}
+      var a=h("a",{href:l[1],target:"_blank",rel:"noopener","class":opened?"opened":""},[h("span",{"class":"tick",text:opened?"\u2713":""}),h("span",{},[h("span",{"class":"t",text:l[0]}),l[2]&&!nw?h("small",{text:l[2]}):null,nl])]);
       a.addEventListener("click",function(){if(ss.opened.indexOf(l[1])<0){ss.opened.push(l[1]);a.className="opened";a.firstChild.textContent="\u2713";save()}});
       return a}
     var go=S.go||S.links.map(function(_,i){return i});
