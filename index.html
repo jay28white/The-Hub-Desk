@@ -39,6 +39,7 @@ p{margin:0 0 10px}
 .cotd{font-size:13px;line-height:1.5}.cotd .cotl{margin:4px 0 8px}.cottw{overflow-x:auto}.cott{border-collapse:collapse;font-size:11px;min-width:100%}.cott th,.cott td{border:1px solid var(--line);padding:3px 3px;text-align:right;white-space:nowrap}.cott th{text-align:center;font-weight:700}.cott th.sub{font-weight:500;color:var(--mute)}.cott td.rl{text-align:left;font-weight:600;white-space:normal;min-width:70px}.cott .mm{background:rgba(242,201,76,.22)}.cott td.up{color:#1d9e75;font-weight:600}.cott td.dn{color:#d6453d;font-weight:600}.cotn{font-size:11.5px;color:var(--mute);margin:6px 0}.cotd h4{margin:12px 0 4px;font-size:13px}.cots{margin:4px 0;padding-left:20px}.cots li{margin:4px 0}.cots li b{display:block}.cots li span{display:block;color:var(--mute)}.cotg{margin:4px 0;padding-left:18px}.cotg li{margin:4px 0}.cotd.cart{background:#fff;border:2.5px solid #2b2a33;border-radius:12px;padding:10px;color:#2b2a33}.cotd.cart .cott th,.cotd.cart .cott td{border-color:#2b2a33}.cotd.cart .cots li span,.cotd.cart .cotn,.cotd.cart .cott th.sub{color:#555}
 .chgbk{margin-top:8px}.cbk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cbc{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:11.5px;line-height:1.3}.cbc i{font-style:normal;color:var(--mute)}.cbc.g3 i{color:#1d9e75;font-weight:700}.cbc.g2 i{color:#d49a2a;font-weight:700}.cbc.g0 i{color:#8a8a8a}
 .livebar{border-top:1px solid var(--line);padding:7px 16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px}.livebar[hidden]{display:none}.lvb{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 16px;font-weight:700;font-size:13.5px;text-decoration:none;color:#1b1b1b;background:#f2c94c;border:2px solid #b8901d}.lvb .lvt{font-variant-numeric:tabular-nums;font-size:15px;min-width:48px;text-align:center}.livebar.live .lvb{background:#e02424;border-color:#9b1c1c;color:#fff;animation:lvpulse 1.2s ease-in-out infinite}.lvx{color:var(--mute);font-size:12.5px}.lvj{font-size:12.5px;color:var(--link);text-decoration:none;cursor:pointer}@keyframes lvpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,36,36,.55)}50%{box-shadow:0 0 0 8px rgba(224,36,36,0)}}@media(prefers-reduced-motion:reduce){.livebar.live .lvb{animation:none}}
+a.kpi.evk{display:block !important;text-decoration:none;color:var(--ink);cursor:pointer;border-top:3px solid #f2c94c}.evk .kv{font-variant-numeric:tabular-nums}.evk .evgo{margin-top:8px;display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--graybg);border:1px solid var(--line)}.evk.soon{border:2px solid #b8901d;border-top-width:3px;background:rgba(242,201,76,.14)}.evk.soon .evgo{background:#f2c94c;color:#1b1b1b;border-color:#b8901d}.evk.live{border:2px solid #9b1c1c;background:rgba(224,36,36,.16);animation:lvpulse 1.2s ease-in-out infinite}.evk.live .evgo{background:#e02424;color:#fff;border-color:#9b1c1c}@media(prefers-reduced-motion:reduce){.evk.live{animation:none}}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -1002,6 +1003,8 @@ function renderKpis(){
   if(IMP.xau.length>1){var q1=IMP.xau[IMP.xau.length-1],q0=IMP.xau[IMP.xau.length-2];tile(gsymLbl(),"$"+Math.round(q1[1]).toLocaleString(),(q1[1]>=q0[1]?"\u25B2 $":"\u25BC $")+Math.abs(Math.round(q1[1]-q0[1]))+" vs previous close (live, "+MON(q1[0])+(function(){try{var u=+localStorage.getItem("ghub:impupd");return u?", price updated "+new Date(u).toLocaleTimeString("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"2-digit",hour12:true}):""}catch(e){return ""}})()+")",spark(IMP.xau.slice(-40).map(function(x){return x[1]}),"#ba7517"),"gold")}
   else if(g){tile("Gold, XAUUSD",fmt(g.v,g.u),g.p!=null?((g.v>=g.p?"▲ $":"▼ $")+Math.abs(Math.round(g.v-g.p))+" vs "+g.pd+" (as of "+g.vd+")"):"as of "+g.vd,spark(goldPts().map(function(x){return x[1]}),"#ba7517"),"gold")}
   tile("Fed funds range","3.75 to 4.00%","Held 28 Oct. Next: 8-9 Dec",null,"fed");
+  box.appendChild(h("a",{"class":"kpi evk",id:"evtile",target:"_blank",rel:"noopener",href:"#"},[h("div",{"class":"kl",text:"NEXT EVENT"}),h("div",{"class":"kv",text:"--"}),h("div",{"class":"kd",text:""}),h("div",{"class":"evgo",text:""})]));
+  if(window.__evFill)window.__evFill();
 }
 function renderMCharts(){
   var box=$("#mcharts");box.textContent="";
@@ -1577,6 +1580,22 @@ try{setSave("Saved in this browser")}catch(e){}
     else if(s==="fed"){sec="s-fed";u=U.fed}else if(s==="eia"){sec="s-eia";u=U.eia}else if(s==="cftc"){sec="s-cftc";u=U.cftc}else if(s==="treasury"||s==="tsy"){sec="s-tsy";u=U.tsy}
     return {u:u,sec:sec}}
   function two(n){return (n<10?"0":"")+n}
+  function fillTile(){
+    var t=document.getElementById("evtile");if(!t)return;var now=Date.now(),best=null,bd=0;
+    EV.forEach(function(e){var d=Date.parse(e[0])-now;if(d>=-90*60*1000){if(!best){best=e;bd=d}else{var bl=bd<=0,l=d<=0;if(l&&!bl||(l===bl&&d<bd)&&!(bl&&!l)){best=e;bd=d}}}});
+    if(!best){t.querySelector(".kv").textContent="None";t.querySelector(".kd").textContent="No event in the calendar";return}
+    var inf=info(best);if(inf.u)t.href=inf.u;
+    var s=Math.max(0,Math.ceil(bd/1000)),txt,cls="kpi evk";
+    if(bd<=0){txt="LIVE";cls+=" live"}
+    else if(s>=86400){txt=Math.floor(s/86400)+"d "+Math.floor((s%86400)/3600)+"h"}
+    else if(s>=3600){txt=Math.floor(s/3600)+"h "+two(Math.floor((s%3600)/60))+"m"}
+    else{txt=two(Math.floor(s/60))+":"+two(s%60);if(s<=600)cls+=" soon"}
+    t.className=cls;t.querySelector(".kl").textContent=bd<=0?"EVENT OUT NOW":"NEXT EVENT";
+    t.querySelector(".kv").textContent=txt;
+    var dd=new Date(Date.parse(best[0]));var lt=dd.toLocaleString("en-AU",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"});
+    t.querySelector(".kd").textContent=best[1]+" ("+lt+" Perth)";
+    t.querySelector(".evgo").textContent=bd<=0?"Open live data and outcome \u203A":(s<=600?"Open live data \u203A":"Open source page \u203A")}
+  window.__evFill=fillTile;
   var key="";
   function tick(){
     var now=Date.now(),best=null,bd=0;
@@ -1596,7 +1615,8 @@ try{setSave("Saved in this browser")}catch(e){}
     if(live){var m=Math.floor(-bd/60000);tm2.textContent="LIVE";lb2.textContent=best[1]+" out now"+(m>0?" (+"+m+" min)":"")+": open live data and outcome"}
     else{var s=Math.ceil(bd/1000);tm2.textContent=two(Math.floor(s/60))+":"+two(s%60);lb2.textContent="until "+best[1]+": open live data"}
   }
-  tick();setInterval(tick,1000);
+  function both(){tick();fillTile()}
+  both();setInterval(both,1000);
 })();
 </script>
 </body>
