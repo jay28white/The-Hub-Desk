@@ -90,7 +90,13 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .kpi .kl{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 .kpi .kv{font-size:24px;font-weight:600;line-height:1.25;margin:2px 0}
 .kpi .kd{font-size:12.5px;color:var(--mute)}
-.kpi svg{height:30px;margin-top:6px}
+.kpi svg.sp{height:30px;margin-top:6px}
+.kpi{position:relative;overflow:hidden;transition:transform .15s}.kpi:hover{transform:translateY(-2px)}
+.kpi .kl{padding-right:42px}.kico{position:absolute;right:12px;top:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1}.kico svg{height:34px;width:34px;margin:0}
+.kpi.k-yield{border-top:3px solid #378add}.kpi.k-real{border-top:3px solid #ba7517}.kpi.k-usd{border-top:3px solid #2e9e57}.kpi.k-gold{border-top:3px solid #f2c230}.kpi.k-fed{border-top:3px solid #7a6ff0}
+.stamp.src{display:block;margin:4px 0 0;font-size:12.5px;white-space:normal}.stamp.rd{display:block;margin:1px 0 0;font-size:11.5px;opacity:.8}
+.tbl .scr{overflow-x:auto}#caltbl td,#caltbl th{vertical-align:top}#caltbl td.cx{font-size:12.5px;min-width:150px}#caltbl td.cx.up{color:#2e9e57}#caltbl td.cx.dn{color:#e0603a}#caltbl td.cm{opacity:.85;min-width:120px;font-size:12.5px}
+[hidden]{display:none!important}
 .cgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 .chartcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .ch-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
@@ -112,7 +118,7 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 #mcharts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tvgrid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:900px){#mcharts,.tvgrid{grid-template-columns:1fr}.wrap{padding:16px 14px 50px}}
-#flow{max-width:620px;display:block;margin:0 auto}
+#flow{max-width:640px;display:block;margin:0 auto}
 #mapwrap svg{max-width:1000px;display:block;margin:0 auto}
 .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -200,13 +206,12 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
 <nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
 <div class="wrap">
-<div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg"></span><span class="chip" id="c-date"></span><span class="chip" id="c-save">Saving on this device</span></div>
-<div class="row" style="margin:0 0 6px"><span class="chip">Fresh start daily: every read resets at 6 am Perth time</span></div>
+<div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg" hidden></span><span class="chip" id="c-date" hidden></span><span class="chip" id="c-save" hidden>Saving on this device</span></div>
 <div id="stale"></div>
 <div id="yday"></div>
 <div class="kpis" id="kpis"></div>
 <h2 id="pathway">The daily reading pathway</h2>
-<svg class="flow" id="flow" viewBox="0 0 560 480" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
+<svg class="flow" id="flow" viewBox="0 0 640 740" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
 <p class="note" style="text-align:center;margin-top:0">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p>
 
 <div class="rgrid">
@@ -231,7 +236,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 
 
 <h2 id="calendar">Calendar: This week and next week</h2>
-<div class="card tbl"><div class="note" style="margin:0 0 8px"><span class="dotk g"></span>Happening today (Perth) <span class="dotk o"></span>Tomorrow <span class="dotk x"></span>Later</div><table id="caltbl"><thead><tr><th>Date (Perth)</th><th>Event</th></tr></thead><tbody id="calbody"></tbody></table></div>
+<div class="card tbl"><div class="note" style="margin:0 0 8px"><span class="dotk g"></span>Happening today (Perth) <span class="dotk o"></span>Tomorrow <span class="dotk x"></span>Later</div><div class="scr"><table id="caltbl"><thead><tr><th>Date (Perth)</th><th>Event</th><th>Previous</th><th>Expected</th><th>If higher than expected</th><th>If lower than expected</th><th>If same as last</th></tr></thead><tbody id="calbody"></tbody></table></div></div>
 
 <h2 id="live">Live gold and dollar charts</h2>
 <div class="tvgrid">
@@ -276,14 +281,14 @@ var SNAP = {
   real10: [2.62,2.65,2.64,2.60,2.63,2.66,2.78,2.86,2.91,2.92,2.89,2.88,2.88,2.77,2.79,2.79,2.73,2.79]
 };
 var SESSIONS = [
- { id:"bls", n:1, title:"BLS: jobs and inflation", box:"1 BLS",
+ { id:"bls", n:1, title:"Bureau of Labor Statistics: jobs and inflation", box:"1 BLS",
    links:[["December release calendar","https://www.bls.gov/schedule/2026/12_sched.htm","Dates and times"],["Employment Situation (jobs report)","https://www.bls.gov/news.release/empsit.nr0.htm","Payrolls, unemployment, wages"],["Consumer Price Index","https://www.bls.gov/news.release/cpi.nr0.htm","Read core first"],["Producer Price Index","https://www.bls.gov/news.release/ppi.nr0.htm","Pipeline inflation"],["Job openings (JOLTS)","https://www.bls.gov/news.release/jolts.nr0.htm","Labour demand"]],
    prompts:["Which release came out most recently and what was its headline number?","Is core inflation rising or falling month to month?","What happened to payrolls, unemployment and wages?","Was it hotter or cooler than forecast? (Look up the consensus on an economic calendar.)","What does this suggest the Fed will do next?"],
    out:{ head:"Inflation is running hot and hiring is solid, so the data argues for the Fed to keep hiking.",
      points:["October CPI rose 0.4% on the month (September was +0.6%); core rose 0.3%. BLS could not publish 12-month changes because October 2025 data was not collected during a funding lapse, so lean on the monthly numbers.","October jobs report: payrolls +165,000, unemployment 4.1%, average hourly earnings +$0.14 (preliminary).","October PPI +0.3% (goods +0.5%, services +0.2%); import prices +1.1%.","Context: September PCE inflation was 3.6% headline and 3.1% core, well above the Fed's 2% target.","Next: JOLTS Tue 1 Dec, jobs report Fri 4 Dec (9:30 pm Perth), CPI Thu 10 Dec (9:30 pm Perth)."],
      table:[["Data versus forecast","Dollar","Yields","Gold"],["Hotter than forecast","Up","Up","Down"],["Cooler than forecast","Down","Down","Up"],["In line","Little change","Little change","Follows the trend"]],
      keys:[["core inflation",/core/i],["versus forecast",/forecast|expect|consensus|surprise|beat|miss/i],["jobs and wages",/payroll|jobs|wage|earning|unemployment/i],["link to the Fed",/fed|hike|rate/i],["gold, dollar or yields",/gold|dollar|yield/i]] } },
- { id:"eia", n:2, title:"EIA: oil inventories", box:"2 EIA",
+ { id:"eia", n:2, title:"Energy Information Administration: oil inventories", box:"2 EIA",
    links:[["Weekly Petroleum Status Report","https://www.eia.gov/petroleum/supply/weekly/","Wednesdays 10:30 am ET (11:30 pm Perth)"],["Release schedule","https://www.eia.gov/petroleum/supply/weekly/schedule.php","Check for holiday shifts"]],
    prompts:["Did crude inventories rise or fall, and by how much versus expectations?","Which way is oil heading and why?","How could oil prices change inflation expectations and Fed thinking?"],
    out:{ head:"Oil reaches gold through inflation and the Fed, not directly.",
@@ -297,14 +302,14 @@ var SESSIONS = [
      points:["16 Sept: hiked 25bp, a 12-0 vote. 28 Oct: held at 3.75% to 4.00% by 10-2, with Governors Cook and Hammack dissenting in favour of a hike.","Minutes (released 18 Nov): most participants supported no hike in October; a couple said a December move bigger than 25bp might be warranted if inflation data came in unfavourable.","Chair Warsh stressed price stability and said energy and related prices had risen again. He also said one 2027 meeting will be a strategy meeting without a rate vote.","Markets price a 25bp hike on 9 Dec (Thu 10 Dec 3:00 am Perth), which also brings new projections (the dot plot). Gold may react more to the signals for 2027 than to the hike itself."],
      table:[["9 Dec outcome","Dollar","10-yr yield","Gold (typical)"],["Hike, plus more hikes signalled","Up","Up","Down"],["Hike, plus 'we may be done'","Down","Down","Up"],["Hold (surprise)","Down sharply","Down","Up sharply"],["Bigger hike (surprise)","Up sharply","Up","Down sharply"]],
      keys:[["the vote split or dissent",/vote|dissent|10-2|unanim/i],["rate level or hike",/hike|3\.75|4\.00|4%|rate/i],["minutes or the room discussion",/minute|discussion|participants|committee|room/i],["tone (hawkish or dovish)",/hawk|dove|dovish|hawkish|tone/i],["December meeting",/dec|9 dec|december|dot/i]] } },
- { id:"tsy", n:4, title:"Treasury: yields and auctions", box:"4 Treasury",
+ { id:"tsy", n:4, title:"U.S. Treasury: yields and auctions", box:"4 Treasury",
    links:[["Daily Treasury yield curve (10 Yr column)","https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve","Current month, after the US close"],["Daily real yield curve (10 YR column)","https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve","Best single number for gold"],["Upcoming auctions (TreasuryDirect)","https://www.treasurydirect.gov/auctions/upcoming/","Next: 30-year bond 10 Dec"],["Auction results","https://www.treasurydirect.gov/auctions/announcements-data-results/","Demand: bid-to-cover, tail"],["Q4 auction schedule (PDF)","https://home.treasury.gov/system/files/221/TentativeAuctionScheduleQ42026.pdf",""]],
    prompts:["Write down the latest 10-year yield and 10-year real yield. Up or down versus yesterday and versus a week ago?","Which moved more, nominal or real?","Is any auction coming, and how did demand look at the last one?","What does this mean for gold's appeal versus bonds that pay interest?"],
    out:{ head:"Yields jumped mid-month, eased back, and real yields stay high, which is a headwind for gold.", chart:true,
      points:["10-year yield: 4.91% on 2 Nov, a low of 4.84% on 5 Nov after the midterms, a peak of 5.15% on 13 Nov, then 4.94% on 27 Nov.","10-year real yield: from 2.62% (2 Nov) to a peak of 2.92% (16 Nov), then 2.79% on 27 Nov. Over the same stretch gold fell from above $4,100 to under $3,900.","The dollar tends to follow the Fed's expected path, which the 2-year yield tracks closely, so check that column too.","Auctions: the 30-year bond reopens Thu 10 Dec at 1:00 pm ET (Fri 2:00 am Perth), the same day as CPI. A weak auction (a 'tail') can push yields up quickly."],
      table:[["Move","Dollar","Gold (typical)"],["Real yield rises","Up","Down"],["Real yield falls","Down","Up"],["Weak auction demand","Up (yields rise)","Down"]],
      keys:[["the 10-year yield level",/10[- ]?y|10[- ]?year|4\.9|5\.1|yield/i],["real yield",/real/i],["direction versus a week ago",/up|down|rose|fell|higher|lower|rise|drop/i],["auctions or demand",/auction|bid|tail|demand/i],["gold link",/gold/i]] } },
- { id:"cftc", n:5, title:"CFTC: how crowded is gold", box:"5 CFTC",
+ { id:"cftc", n:5, title:"Commodity Futures Trading Commission: how crowded is gold", box:"5 CFTC",
    links:[["Disaggregated report, futures only","https://www.cftc.gov/dea/futures/other_lf.htm","Find GOLD - COMMODITY EXCHANGE INC., Managed Money"],["COMEX legacy report, futures only","https://www.cftc.gov/dea/futures/deacmxsf.htm","Gold is the first section"],["COT release schedule","https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm","Dec: 4, 11, 18, 28"],["COT home and explanations","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",""]],
    prompts:["What is the report date (positions are as of a Tuesday)?","Find Managed Money long and short for gold. What is the net?","Is net long rising or falling versus last week?","Does it look crowded, balanced or washed out?"],
    out:{ head:"Speculators are still solidly long gold, but not at an extreme.",
@@ -352,6 +357,11 @@ function sess(id){if(!state.s[id])state.s[id]={opened:[],text:"",revealed:false}
 var saveTimer=null;
 
 function stampTxt(ms){return new Date(ms).toLocaleString("en-GB",{timeZone:"Australia/Perth",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ ?([ap])m/i,function(m,a){return " "+a.toLowerCase()+"m"})+" Perth"}
+function pubTxt(id){var P=(window.DATA&&DATA.pub||{})[id];if(!P)return "Source update time: not captured yet";
+  var o="Source updated: "+P.what;
+  if(P.iso){var t=new Date(P.iso);o+=", "+stampTxt(t.getTime())+" ("+t.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ (AM|PM)/,function(m){return m.toLowerCase()})+" New York)"}
+  else if(P.asof)o+=", "+P.asof;
+  return o}
 var SIGS={},EMPTYSIG=JSON.stringify([[],"",false,null,null,null]);
 function sigOf(e){return e?JSON.stringify([e.opened,e.text,e.revealed,e.k,e.sig,e.f]):EMPTYSIG}
 function initSigs(){SESSIONS.forEach(function(S){SIGS[S.id]=sigOf(state.s&&state.s[S.id])})}
@@ -381,55 +391,74 @@ function isRevealed(i){return i<0||sess(SESSIONS[i].id).revealed}
 function unlocked(i){return i===0||isRevealed(i-1)}
 function statusOf(i){return sess(SESSIONS[i].id).revealed?"done":(unlocked(i)?"ready":"locked")}
 
+var HICO={bls:"👷",eia:"🛢️",fed:"🏛️",tsy:"🏦",cftc:"👥",wrap:"🪙"};
+var FLOWNAME={bls:["Bureau of Labor","Statistics"],eia:["Energy Information","Administration"],fed:["Federal Reserve"],tsy:["U.S. Treasury"],cftc:["Commodity Futures","Trading Commission"]};
+function chargeInfo(){var tot=0,parts=[];SESSIONS.forEach(function(S){var ss=sess(S.id),v=ss.revealed?judge(S,ss).v:0;tot+=v;parts.push((S.wrap?"Gold":FLOWNAME[S.id].join(" "))+": "+(v?v+" of 3":"not scored yet"))});return {p:tot/(3*SESSIONS.length),parts:parts}}
+function chargeCol(p){if(p<=0)return "#8a8a8a";return "hsl("+Math.round(40+100*p)+","+Math.round(15+65*p)+"%,"+Math.round(48-6*p)+"%)"}
 function drawFlow(){
   var svg=$("#flow");svg.textContent="";var ns="http://www.w3.org/2000/svg";
-  svg.setAttribute("viewBox","0 0 560 480");
+  svg.setAttribute("viewBox","0 0 640 740");
   function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e}
   function jr(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)-.5}
-  var FONT="'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive,sans-serif";
+  var FONT="'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive,sans-serif",EMO="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
   function ink(d,col,w,op){var e=mk("path",{d:d,fill:"none",stroke:col||"currentColor","stroke-width":w||3,"stroke-linecap":"round","stroke-linejoin":"round"});if(op!=null)e.setAttribute("stroke-opacity",op);return e}
   function seg(a,b,sd){var mx=(a[0]+b[0])/2+jr(sd)*3,my=(a[1]+b[1])/2+jr(sd+1)*3;return "Q"+mx+" "+my+" "+b[0]+" "+b[1]}
   function rectD(x,y,w,h,sd){var P=[[x+jr(sd)*3,y+jr(sd+1)*3],[x+w+jr(sd+2)*3,y+jr(sd+3)*3],[x+w+jr(sd+4)*3,y+h+jr(sd+5)*3],[x+jr(sd+6)*3,y+h+jr(sd+7)*3]];
     var d="M"+P[0][0]+" "+P[0][1]+seg(P[0],P[1],sd+10)+seg(P[1],P[2],sd+12)+seg(P[2],P[3],sd+14)+seg(P[3],[P[0][0]-1,P[0][1]-2],sd+16);return d}
   function head(x,y,dir,col,w,op){var d=dir==="down"?"M"+(x-9)+" "+(y-12)+"L"+x+" "+y+"L"+(x+9)+" "+(y-13):"M"+(x-9)+" "+(y+12)+"L"+x+" "+y+"L"+(x+9)+" "+(y+13);return ink(d,col,w,op)}
   function line(pts,col,w,op,arrowEnd){var d="M"+pts[0][0]+" "+pts[0][1];for(var k=1;k<pts.length;k++)d+=seg(pts[k-1],pts[k],k*7+pts[k][0]%5);svg.appendChild(ink(d,col,w,op));if(arrowEnd){var L=pts[pts.length-1];svg.appendChild(head(L[0],L[1],arrowEnd,col,w,op))}}
-  // connectors, following the hand-drawn layout
-  var cx=280;
-  line([[cx,64],[cx+1,90]],null,3,.8,"down");
-  line([[cx,148],[cx-1,174]],null,3,.8,"down");
-  line([[cx,232],[cx,262],[150,262],[150,288]],null,3,.8,"down");
-  line([[cx,262],[410,262],[410,288]],null,3,.8,"down");
-  line([[150,346],[150,372],[262,372],[262,394]],null,3,.8,"down");
-  line([[410,346],[410,372],[298,372],[298,394]],null,3,.8,"down");
-  var note=mk("text",{x:398,y:196,fill:"currentColor","fill-opacity":".75","font-size":11});note.setAttribute("style","font-family:"+FONT);
-  [["Box 5 (CFTC) reacts to"],["the Fed and yields"]].forEach(function(t,k){var ts=mk("tspan",{x:398,dy:k?14:0});ts.textContent=t[0];note.appendChild(ts)});svg.appendChild(note);
-  // nodes
-  var pos=[[180,8,200,56],[180,92,200,56],[180,176,200,56],[60,290,180,56],[320,290,180,56],[180,396,200,60]];
-  var wrapIdx=SESSIONS.length-1;
-  SESSIONS.forEach(function(S,i){var p=pos[i],st=statusOf(i),isG=!!S.wrap;
-    var g=mk("g",{"class":"n",tabindex:0,role:"button","aria-label":S.box+", "+st});
+  var cx=320;
+  line([[cx,94],[cx+1,134]],null,3,.8,"down");
+  line([[cx,218],[cx-1,258]],null,3,.8,"down");
+  line([[cx,342],[cx,386],[165,386],[165,430]],null,3,.8,"down");
+  line([[cx,386],[475,386],[475,430]],null,3,.8,"down");
+  line([[165,514],[165,548],[270,548],[270,588]],null,3,.8,"down");
+  line([[475,514],[475,548],[370,548],[370,588]],null,3,.8,"down");
+  var note=mk("text",{x:498,y:294,fill:"currentColor","fill-opacity":".75","font-size":11});note.setAttribute("style","font-family:"+FONT);
+  ["Box 5 (CFTC)","reacts to the Fed","and yields"].forEach(function(t,k){var ts=mk("tspan",{x:498,dy:k?14:0});ts.textContent=t;note.appendChild(ts)});svg.appendChild(note);
+  var pos=[[150,10,340,84],[150,134,340,84],[150,258,340,84],[30,430,270,84],[340,430,270,84]];
+  SESSIONS.forEach(function(S,i){if(S.wrap)return;var p=pos[i],st=statusOf(i);
+    var g=mk("g",{"class":"n",tabindex:0,role:"button","aria-label":FLOWNAME[S.id].join(" ")+", "+st});
     var col=st==="done"?"#22a35a":(st==="ready"?"var(--purple)":"currentColor");
     var w=st==="done"?4.5:(st==="ready"?3.8:3);var op=st==="locked"?.6:1;
-    if(isG){g.appendChild(mk("rect",{x:p[0]-6,y:p[1]-5,width:p[2]+12,height:p[3]+10,rx:5,fill:"#ffe94d","fill-opacity":st==="locked"?".55":".9"}))}
-    else if(st==="done"){g.appendChild(mk("rect",{x:p[0],y:p[1],width:p[2],height:p[3],rx:4,fill:"var(--tealbg)"}))}
+    if(st==="done")g.appendChild(mk("rect",{x:p[0],y:p[1],width:p[2],height:p[3],rx:4,fill:"var(--tealbg)"}));
     g.appendChild(ink(rectD(p[0],p[1],p[2],p[3],i*20+3),col,w,op));
-    var tc=isG?"#1f1e1b":"currentColor";
-    var t1=mk("text",{x:p[0]+p[2]/2,y:p[1]+p[3]/2-2,"text-anchor":"middle",fill:tc,"font-size":20});t1.setAttribute("style","font-weight:700;font-family:"+FONT);t1.textContent=S.box;g.appendChild(t1);
-    var t2=mk("text",{x:p[0]+p[2]/2,y:p[1]+p[3]/2+18,"text-anchor":"middle",fill:tc,"fill-opacity":".75","font-size":13});t2.setAttribute("style","font-family:"+FONT);t2.textContent=st==="done"?"done":(st==="ready"?"ready to read":"locked");g.appendChild(t2);
+    var ic=mk("text",{x:p[0]+36,y:p[1]+p[3]/2+12,"text-anchor":"middle","font-size":34});ic.setAttribute("style","font-family:"+EMO);ic.setAttribute("opacity",st==="locked"?".55":"1");ic.textContent=HICO[S.id];g.appendChild(ic);
+    var nn=mk("text",{x:p[0]+12,y:p[1]+20,fill:"currentColor","fill-opacity":".7","font-size":14});nn.setAttribute("style","font-weight:700;font-family:"+FONT);nn.textContent=S.n;g.appendChild(nn);
+    var names=FLOWNAME[S.id],lines=names.length+1,lh=22,tx=p[0]+72+(p[2]-72)/2,y0=p[1]+p[3]/2-(lines-1)*lh/2+5;
+    names.forEach(function(nm,k){var t1=mk("text",{x:tx,y:y0+k*lh,"text-anchor":"middle",fill:"currentColor","font-size":17});t1.setAttribute("style","font-weight:700;font-family:"+FONT);t1.textContent=nm;g.appendChild(t1)});
+    var t2=mk("text",{x:tx,y:y0+names.length*lh,"text-anchor":"middle",fill:"currentColor","fill-opacity":".75","font-size":13});t2.setAttribute("style","font-family:"+FONT);t2.textContent=st==="done"?"done":(st==="ready"?"ready to read":"locked");g.appendChild(t2);
     g.onclick=function(){if(unlocked(i)){var el=document.getElementById("s-"+S.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}};
     g.onkeydown=function(e){if(e.key==="Enter")g.onclick()};
     svg.appendChild(g)});
-  // direction: green up arrow and red down arrow either side of box 6, with a bordered Direction panel
+  // battery: today's reading charge, standing where the Gold box was
+  var wi=SESSIONS.length-1,GS=SESSIONS[wi],gst=statusOf(wi),ci=chargeInfo(),pc=ci.p;
+  var bx=170,by=590,bw=300,bh=96,bg=mk("g",{"class":"n",tabindex:0,role:"button","aria-label":"Gold, reading charge "+Math.round(pc*100)+" percent"});
+  var ttb=mk("title",{});ttb.textContent="Reading charge "+Math.round(pc*100)+"%. "+ci.parts.join("; ")+".";bg.appendChild(ttb);
+  var iw=bw-16,fw=iw*pc;
+  if(fw>0)bg.appendChild(mk("rect",{x:bx+8,y:by+8,width:fw,height:bh-16,rx:5,fill:chargeCol(pc)}));
+  [1,2,3].forEach(function(k){var e=ink("M"+(bx+8+iw*k/4)+" "+(by+10)+"L"+(bx+8+iw*k/4)+" "+(by+bh-10),"#8a8a8a",2.5,.8);e.setAttribute("stroke-dasharray","7 7");bg.appendChild(e)});
+  var bcol=gst==="done"?"#22a35a":(gst==="ready"?"var(--purple)":"currentColor"),bop=gst==="locked"?.7:1;
+  bg.appendChild(ink(rectD(bx,by,bw,bh,77),bcol,gst==="done"?4.5:3.6,bop));
+  bg.appendChild(ink(rectD(bx+bw,by+28,16,40,91),bcol,3.4,bop));
+  var l0=mk("text",{x:bx+2,y:by-10,"font-size":14,fill:"currentColor","fill-opacity":".7"});l0.setAttribute("style","font-family:"+FONT);l0.textContent="0%";bg.appendChild(l0);
+  var l1=mk("text",{x:bx+bw-2,y:by-10,"font-size":14,"text-anchor":"end",fill:"currentColor","fill-opacity":".7"});l1.setAttribute("style","font-family:"+FONT);l1.textContent="100%";bg.appendChild(l1);
+  var pt=mk("text",{x:bx+bw/2,y:by+bh/2+11,"text-anchor":"middle","font-size":32,fill:"#ffffff"});pt.setAttribute("style","font-weight:700;font-family:"+FONT+";paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:4px;stroke-linejoin:round");pt.textContent=Math.round(pc*100)+"%";bg.appendChild(pt);
+  var cap=mk("text",{x:bx+bw/2,y:by+bh+30,"text-anchor":"middle","font-size":15,fill:"currentColor"});cap.setAttribute("style","font-weight:700;font-family:"+FONT);cap.textContent=GS.n+" Gold: today's reading charge";bg.appendChild(cap);
+  bg.onclick=function(){if(unlocked(wi)){var el=document.getElementById("s-"+GS.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}};
+  bg.onkeydown=function(e){if(e.key==="Enter")bg.onclick()};
+  svg.appendChild(bg);
+  // direction arrows either side of the battery
   var c={bear:0,neutral:0,bull:0},n=0;SESSIONS.forEach(function(S){if(!S.wrap){var v=sess(S.id).sig;if(v){c[v]++;n++}}});
   var dir=!n?"none":(c.bull>c.bear?"up":(c.bear>c.bull?"down":"flat"));var gcall=(sess("wrap").f||{}).pg;if(!n&&(gcall==="up"||gcall==="down"))dir=gcall;
   var GR="#22a35a",RD="#e02424",GY="#8a8a8a";
   var tip=n?(c.bull+" up, "+c.bear+" down, "+c.neutral+" neutral"):((dir==="up"||dir==="down")?"from your gold call":"No reads yet");
   function ttl(e){var t=mk("title",{});t.textContent="Direction: "+(dir==="up"?"gold leans up":(dir==="down"?"gold leans down":"not decided"))+" ("+tip+")";e.appendChild(t);svg.appendChild(e)}
   if(dir==="up"||dir==="down"){
-    ttl(ink("M120 458L120 400M107 414L120 399L133 414",dir==="up"?GR:GY,dir==="up"?6:3.5,dir==="up"?1:.55));
-    ttl(ink("M440 400L440 458M427 444L440 459L453 444",dir==="down"?RD:GY,dir==="down"?6:3.5,dir==="down"?1:.55));
+    ttl(ink("M96 704L96 636M82 652L96 635L110 652",dir==="up"?GR:GY,dir==="up"?6:3.5,dir==="up"?1:.55));
+    ttl(ink("M544 636L544 704M530 688L544 705L558 688",dir==="down"?RD:GY,dir==="down"?6:3.5,dir==="down"?1:.55));
   }else{
-    [[92,148],[412,468]].forEach(function(r){var e=ink("M"+r[0]+" 428H"+r[1],"#8a8a8a",4,.9);e.setAttribute("stroke-dasharray","9 8");ttl(e)});
+    [[40,140],[500,600]].forEach(function(r){var e=ink("M"+r[0]+" 672H"+r[1],"#8a8a8a",4,.9);e.setAttribute("stroke-dasharray","9 8");ttl(e)});
   }
 }
 function lineChart(svg,vals,lo,hi,color){
@@ -601,23 +630,23 @@ function sideCharts(S,host){
 }
 function spark(vals,color){var n=vals.length;if(n<2)return h("span");var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(hi===lo)hi=lo+1;
   var d="";vals.forEach(function(v,i){d+=(i?"L":"M")+(i/(n-1)*100).toFixed(1)+" "+(28-(v-lo)/(hi-lo)*26).toFixed(1)});
-  var sv=svgEl("svg",{viewBox:"0 0 100 30",preserveAspectRatio:"none",width:"100%"});sv.appendChild(svgEl("path",{d:d,fill:"none",stroke:color,"stroke-width":2,"vector-effect":"non-scaling-stroke"}));return sv}
+  var sv=svgEl("svg",{viewBox:"0 0 100 30",preserveAspectRatio:"none",width:"100%","class":"sp"});sv.appendChild(svgEl("path",{d:d,fill:"none",stroke:color,"stroke-width":2,"vector-effect":"non-scaling-stroke"}));return sv}
 function gsymLbl(){try{return localStorage.getItem("ghub:goldsym")==="GC=F"?"Gold futures, GC=F":"Gold, XAUUSD"}catch(e){return "Gold, XAUUSD"}}
+var KICO={yield:"📈",real:"⚖️",fed:"🏛️",
+ usd:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="9" width="36" height="22" rx="3" fill="#6fcf7f" stroke="#2e7d32" stroke-width="2"/><circle cx="20" cy="20" r="6.5" fill="#b9efc2" stroke="#2e7d32" stroke-width="1.6"/><text x="20" y="24.2" text-anchor="middle" font-size="11" font-weight="700" fill="#1b5e20" font-family="sans-serif">$</text><circle cx="7.5" cy="20" r="1.8" fill="#2e7d32"/><circle cx="32.5" cy="20" r="1.8" fill="#2e7d32"/></svg>',
+ gold:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 33L8 22H32L37 33Z" fill="#f2b705" stroke="#a87400" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 22L14 12H26L30 22Z" fill="#ffd84d" stroke="#a87400" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 17H20" stroke="#fff4b8" stroke-width="2" stroke-linecap="round"/><path d="M8 28H16" stroke="#fff4b8" stroke-width="2" stroke-linecap="round"/></svg>'};
 function renderKpis(){
   var box=$("#kpis");if(!box)return;box.textContent="";
-  function tile(l,v,d,sp,col){var t=h("div",{"class":"kpi"},[h("div",{"class":"kl",text:l}),h("div",{"class":"kv",text:v}),h("div",{"class":"kd",text:d})]);if(sp)t.appendChild(sp);box.appendChild(t)}
+  function tile(l,v,d,sp,key){var t=h("div",{"class":"kpi"+(key?" k-"+key:"")},[h("div",{"class":"kl",text:l}),h("div",{"class":"kv",text:v}),h("div",{"class":"kd",text:d})]);if(key&&KICO[key]){var ic=document.createElement("div");ic.className="kico";ic.innerHTML=KICO[key];t.appendChild(ic)}if(sp)t.appendChild(sp);box.appendChild(t)}
   function lastVals(f,n){var p=seriesPts(f);return p.slice(-n).map(function(x){return x[1]})}
   var y=seriesPts("y10"),r=seriesPts("real10"),u=usdPts();
-  if(y.length>1){var a=y[y.length-1],b=y[y.length-2];tile("10-yr yield",a[1].toFixed(2)+"%",(a[1]>=b[1]?"▲ ":"▼ ")+Math.abs((a[1]-b[1])*100).toFixed(0)+" bp vs previous day ("+MON(a[0])+")",spark(lastVals("y10",40),"#378add"))}
-  if(r.length>1){var a2=r[r.length-1],b2=r[r.length-2];tile("10-yr real yield",a2[1].toFixed(2)+"%",(a2[1]>=b2[1]?"▲ ":"▼ ")+Math.abs((a2[1]-b2[1])*100).toFixed(0)+" bp vs previous day ("+MON(a2[0])+")",spark(lastVals("real10",40),"#ba7517"))}
-  if(u.length>5){var a3=u[u.length-1],b3=u[u.length-6];tile("Dollar, broad index",a3[1].toFixed(1),(a3[1]>=b3[1]?"▲ ":"▼ ")+Math.abs((a3[1]/b3[1]-1)*100).toFixed(1)+"% over 5 days ("+MON(a3[0])+")",spark(lastVals("usd",40),"#534ab7"))}
+  if(y.length>1){var a=y[y.length-1],b=y[y.length-2];tile("10-yr yield",a[1].toFixed(2)+"%",(a[1]>=b[1]?"▲ ":"▼ ")+Math.abs((a[1]-b[1])*100).toFixed(0)+" bp vs previous day ("+MON(a[0])+")",spark(lastVals("y10",40),"#378add"),"yield")}
+  if(r.length>1){var a2=r[r.length-1],b2=r[r.length-2];tile("10-yr real yield",a2[1].toFixed(2)+"%",(a2[1]>=b2[1]?"▲ ":"▼ ")+Math.abs((a2[1]-b2[1])*100).toFixed(0)+" bp vs previous day ("+MON(a2[0])+")",spark(lastVals("real10",40),"#ba7517"),"real")}
+  if(u.length>5){var a3=u[u.length-1],b3=u[u.length-6];tile("Dollar, broad index",a3[1].toFixed(1),(a3[1]>=b3[1]?"▲ ":"▼ ")+Math.abs((a3[1]/b3[1]-1)*100).toFixed(1)+"% over 5 days ("+MON(a3[0])+")",spark(lastVals("usd",40),"#534ab7"),"usd")}
   var g=BOARD.filter(function(x){return x.m.indexOf("Gold, XAU")===0})[0];
-  if(IMP.xau.length>1){var q1=IMP.xau[IMP.xau.length-1],q0=IMP.xau[IMP.xau.length-2];tile(gsymLbl(),"$"+Math.round(q1[1]).toLocaleString(),(q1[1]>=q0[1]?"\u25B2 $":"\u25BC $")+Math.abs(Math.round(q1[1]-q0[1]))+" vs previous close (live, "+MON(q1[0])+(function(){try{var u=+localStorage.getItem("ghub:impupd");return u?", price updated "+new Date(u).toLocaleTimeString("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"2-digit",hour12:true}):""}catch(e){return ""}})()+")",spark(IMP.xau.slice(-40).map(function(x){return x[1]}),"#ba7517"))}
-  else if(g){tile("Gold, XAUUSD",fmt(g.v,g.u),g.p!=null?((g.v>=g.p?"▲ $":"▼ $")+Math.abs(Math.round(g.v-g.p))+" vs "+g.pd+" (as of "+g.vd+")"):"as of "+g.vd,spark(goldPts().map(function(x){return x[1]}),"#ba7517"))}
-  tile("Fed funds range","3.75 to 4.00%","Held 28 Oct. Next: 8-9 Dec",null);
-  var c={bear:0,neutral:0,bull:0},n=0;SESSIONS.forEach(function(S){if(!S.wrap){var v=sess(S.id).sig;if(v){c[v]++;n++}}});
-  var lean=n<5?(n?"In progress":"Not started"):(c.bull-c.bear<=-2?"Leans bearish":(c.bull-c.bear>=2?"Leans bullish":"Mixed"));
-  tile("Your lean for gold",lean,n+" of 5 sources read",null);
+  if(IMP.xau.length>1){var q1=IMP.xau[IMP.xau.length-1],q0=IMP.xau[IMP.xau.length-2];tile(gsymLbl(),"$"+Math.round(q1[1]).toLocaleString(),(q1[1]>=q0[1]?"\u25B2 $":"\u25BC $")+Math.abs(Math.round(q1[1]-q0[1]))+" vs previous close (live, "+MON(q1[0])+(function(){try{var u=+localStorage.getItem("ghub:impupd");return u?", price updated "+new Date(u).toLocaleTimeString("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"2-digit",hour12:true}):""}catch(e){return ""}})()+")",spark(IMP.xau.slice(-40).map(function(x){return x[1]}),"#ba7517"),"gold")}
+  else if(g){tile("Gold, XAUUSD",fmt(g.v,g.u),g.p!=null?((g.v>=g.p?"▲ $":"▼ $")+Math.abs(Math.round(g.v-g.p))+" vs "+g.pd+" (as of "+g.vd+")"):"as of "+g.vd,spark(goldPts().map(function(x){return x[1]}),"#ba7517"),"gold")}
+  tile("Fed funds range","3.75 to 4.00%","Held 28 Oct. Next: 8-9 Dec",null,"fed");
 }
 function renderMCharts(){
   var box=$("#mcharts");box.textContent="";
@@ -771,7 +800,7 @@ function revealPanel(S,ss){
 function buildSession(S,i){
   var st=statusOf(i),ss=sess(S.id),minw=S.wrap?WRAPW:MINW;
   var card=h("section",{"class":"card sess "+st,id:"s-"+S.id});
-  card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[S.n+". "+S.title,h("span",{"class":"stamp",text:ss.updatedAt?"(updated "+stampTxt(ss.updatedAt)+")":"(not read yet today)"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
+  card.appendChild(h("div",{"class":"sh"},[h("h2",{style:"margin:0"},[(HICO[S.id]||"")+" "+S.n+". "+S.title,h("span",{"class":"stamp src",text:pubTxt(S.id)}),h("span",{"class":"stamp rd",text:ss.updatedAt?"Your read: updated "+stampTxt(ss.updatedAt):"Your read: not yet today"})]),h("span",{},[h("span",{"class":"badge",text:S.budget+" min",style:"margin-right:6px"}),h("span",{"class":"badge "+st,text:st==="done"?"done":(st==="ready"?"ready":"locked")})])]));
   if(st==="locked"){card.appendChild(h("p",{"class":"note",text:"Finish session "+i+" first. Reading in order is the point: each source feeds the next."}));return card}
   var disabled=ss.revealed;
   var sgrid=h("div",{"class":"sgrid"+(S.wrap?" one":"")}),L=h("div",{"class":"scol"}),Rr=h("div",{"class":"scol"});sgrid.appendChild(L);sgrid.appendChild(Rr);card.appendChild(sgrid);
@@ -1031,12 +1060,24 @@ try{setSave("Saved in this browser")}catch(e){}
   function f(t,tz){return t.toLocaleString("en-GB",{timeZone:tz,weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true}).replace(/ ?([ap])m/i,function(m,a){return " "+a.toLowerCase()+"m"})}
   function pk(t){return t.toLocaleDateString("en-CA",{timeZone:"Australia/Perth"})}
   function cls(t){var n=new Date(),a=pk(t),d0=pk(n),d1=pk(new Date(n.getTime()+864e5));return a===d0?"cg":(a===d1?"co":"")}
+  var CALR=[
+   [/jobs|employment|payroll/i,"Stronger jobs: more hike bets. Dollar and yields up, gold down.","Weaker jobs: fewer hike bets. Dollar and yields down, gold up.","Steady labour market: little change. Gold follows the Fed path already priced."],
+   [/cpi|ppi|inflation/i,"Hotter inflation: more hike bets. Dollar and yields up, gold down.","Cooler inflation: fewer hike bets. Dollar and yields down, gold up.","Inflation not cooling: hike bets stay. Gold stays under pressure from yields."],
+   [/fomc|fed /i,"More hawkish than expected (bigger hike, or more hikes signalled): dollar and yields up, gold down.","More dovish than expected (smaller hike, a hold, or 'we may be done'): dollar and yields down, gold up.","Rates unchanged from last time: a dovish surprise if a hike was expected. Watch the projections and the press conference."],
+   [/auction/i,"Higher yield than expected (weak demand): yields and dollar up, gold down.","Lower yield than expected (strong demand): yields and dollar down, gold up.","Same yield as the last auction: little change."],
+   [/petroleum|eia/i,"Bigger crude build: oil down, inflation fears ease, gold mildly supported.","Bigger crude draw: oil up, inflation fears rise, gold mildly pressured.","Stocks unchanged: little reaction."],
+   [/cot|commitments|cftc/i,"More funds net long: gold is more crowded, so a selloff can hit harder.","Fewer funds net long: less crowded, so less unwinding risk.","Positioning unchanged: not the main driver."]];
+  function rule(e){var k=e[1]+" "+e[2]+" ";for(var i=0;i<CALR.length;i++)if(CALR[i][0].test(k))return CALR[i];return null}
   function drawCal(){var tb=document.getElementById("calbody");if(!tb)return;tb.textContent="";var d0=pk(new Date()),n=0;
     EVS.forEach(function(e){var t=new Date(e[0]);if(pk(t)<d0)return;n++;var tr=document.createElement("tr"),c=cls(t);if(c)tr.className=c;
       var a=document.createElement("td");a.textContent=f(t,"Australia/Perth").replace(/,? (?=\d+:\d\d)/,", ");
       var b=document.createElement("td");b.textContent=e[1]+", "+e[2];if(e[3])b.style.fontWeight="600";if(e[3])a.style.fontWeight="600";
-      tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr)});
-    if(!n){var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.textContent="No upcoming events in the list. The daily refresh adds new ones.";tr.appendChild(td);tb.appendChild(tr)}}
+      tr.appendChild(a);tr.appendChild(b);
+      var x=e[4]||{},r=rule(e)||["","",""];
+      function cell(txt,cl){var td=document.createElement("td");td.className="cx "+(cl||"");td.textContent=txt||"—";return td}
+      var pv=cell(x.p,"cm"),ex=cell(x.e,"cm");pv.className="cm";ex.className="cm";tr.appendChild(pv);tr.appendChild(ex);
+      tr.appendChild(cell(r[1],"up"));tr.appendChild(cell(r[2],"dn"));tr.appendChild(cell(r[3],""));tb.appendChild(tr)});
+    if(!n){var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="No upcoming events in the list. The daily refresh adds new ones.";tr.appendChild(td);tb.appendChild(tr)}}
   function left(ms){var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;return d>0?d+"d "+h+"h":(h>0?h+"h "+m+"m":m+"m")}
   function draw(){
     var box=document.getElementById("evlist");if(!box)return;box.textContent="";var now=Date.now(),n=0;
