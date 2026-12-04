@@ -35,6 +35,7 @@ p{margin:0 0 10px}
 .links .tick{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;flex:none;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--btnink)}
 .links a.opened .tick{background:var(--teal);border-color:var(--teal);color:var(--bg)}
 .nws{display:block;margin-top:4px}.nw{display:block;font-size:12px;color:var(--mute);line-height:1.35;padding:3px 0 3px 8px;border-left:2px solid var(--line);margin-top:3px}.nw b{color:var(--text,inherit);font-weight:600}.nw em{font-style:normal;opacity:.75}.nw.mp{border-left-color:var(--teal)}.nwa{display:block;font-size:11px;color:var(--mute);margin-top:4px;opacity:.8}
+.sec .sech{margin:4px 0;line-height:1.5}.sci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.scn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--bg);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.sct{font-weight:700;font-size:13.5px;line-height:1.35}.scx{font-size:13.5px;line-height:1.5;margin-top:2px}.scg{font-size:12px;color:var(--mute);margin-top:3px}.sec.cs .sci{border:2px solid #222;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px;color:#222}.sec.cs .scn{background:#222;color:#ffd43b}.sec.cs .scg{color:#555}.sec.cs .sct{color:#222}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -404,7 +405,7 @@ var KEYS={
   fields:[{id:"long",label:"Managed money long (contracts)",hint:"Disaggregated report, GOLD section",type:"num"},{id:"short",label:"Managed money short (contracts)",hint:"Same section",type:"num"},{id:"chg",label:"Net long versus last report",hint:"Compare with last week's figure",type:"sel",opts:["Net long rose","Flat","Net long fell"]}]}
 };
 SESSIONS.forEach(function(S){var k=KEYS[S.id];if(k){S.budget=k.budget;S.q=k.q;S.go=k.go;S.fields=k.fields}else{S.budget=15}});
-if(window.DATA){if(DATA.snap)for(var kk in DATA.snap)SNAP[kk]=DATA.snap[kk];SESSIONS.forEach(function(S){var o=DATA.out&&DATA.out[S.id];if(o){if(o.head)S.out.head=o.head;if(o.points)S.out.points=o.points}})}
+if(window.DATA){if(DATA.snap)for(var kk in DATA.snap)SNAP[kk]=DATA.snap[kk];SESSIONS.forEach(function(S){var o=DATA.out&&DATA.out[S.id];if(o){if(o.head)S.out.head=o.head;if(o.points)S.out.points=o.points;if(o.sections)S.out.sections=o.sections}})}
 var BOARD=(window.DATA&&DATA.board)||[],ARCH=(window.DATA&&DATA.archive)||[],LATEST=(window.DATA&&DATA.latest)||{};
 var TOTAL=SESSIONS.reduce(function(a,S){return a+S.budget},0);
 var SRCMAP={bls:"BLS",fed:"Fed",tsy:"Treasury",cftc:"CFTC"};
@@ -871,6 +872,15 @@ var CHK={
  cftc:[["Managed money (speculators)",/managed|speculat|hedge|money|funds?\b/i,"Name who you are tracking: managed money, the speculators.",/managed money/i],["Net long or short",/net|long|short/i,"Say whether they are net long or net short, and roughly how many contracts.",/net long/i],["Change versus last week",/up|down|rose|fell|increase|decrease|higher|lower|change|flat|unchanged/i,"Say whether positions grew, shrank or stayed flat since the previous report.",/roughly flat|down/i],["Crowded or not",/crowd|extreme|balanced|stretched|washed|solidly/i,"Judge whether positioning is crowded or washed out, since extremes raise reversal risk.",/Positioning|extreme/i]],
  wrap:[["Data or inflation",/data|inflation|cpi|jobs|payroll/i,"Start with the data and inflation that set the tone.",/inflation|real yields|November so far/i],["The Fed",/fed|hike|fomc/i,"Say what the Fed is expected to do.",/Fed/],["Yields",/yield/i,"Say what yields, especially real yields, did.",/yield/i],["The dollar",/dollar|dxy/i,"Say what the dollar did and why.",/dollar|Dollar/],["Gold",/gold/i,"Say where gold stands and what it is reacting to.",/gold/i],["A call or what would change your mind",/would|if |unless|expect|predict|call|change my mind/i,"Finish with your call and what would change your mind.",/Biggest tests|tests ahead/]]
 };
+function secView(S,cart){
+  var o=S.out,w=h("div",{"class":cart?"sec cs":"sec"});
+  if(!cart)w.appendChild(h("p",{"class":"sech",text:o.head+" Below is the October minutes (27-28 Oct, released 18 Nov) in its 7 sections."}));
+  o.sections.forEach(function(s,i){
+    var it=h("div",{"class":"sci"},[h("span",{"class":"scn",text:i+1}),h("div",{},[h("div",{"class":"sct",text:s[0]}),h("div",{"class":"scx",text:cart?cShortT(s[1]):s[1]}),s[2]?h("div",{"class":"scg",text:"Why it matters: "+s[2]}):null])]);
+    if(cart)it.style.animationDelay=(i*0.08)+"s";w.appendChild(it)});
+  if(!cart&&o.points.length>2){w.appendChild(h("p",{"class":"sech",style:"margin-top:10px",text:"Beyond the minutes: "+o.points.slice(2).join(" ")}))}
+  return w}
+function cShortT(t){var m=/^(.*?[.!?])(\s|$)/.exec(t);return m&&m[1].length>40?m[1]:t}
 function siteParagraph(S){var o=S.out;return (o.head+" "+o.points.join(" ")).replace(/\s+/g," ").trim()}
 function judge(S,ss){var ks=CHK[S.id]||[],miss=[],hit=0;ks.forEach(function(k){if(k[1].test(ss.text||""))hit++;else miss.push(k)});var r=ks.length?hit/ks.length:1;return {v:r>=.75?3:(r>=.5?2:1),hit:hit,total:ks.length,miss:miss}}
 var VERD={1:["Read again","#e0603a","Your take covers too little of what matters in this section. Reread the sources, then rewrite your take."],2:["Good, but missing a few key points","#d49a2a","You have the main idea. The points below are what you left out."],3:["Great spotting and understanding","#1d9e75","You picked up the key points. Compare your wording with the summary and move on."]};
@@ -879,7 +889,7 @@ function verdictBlock(S,ss){
   wrap.appendChild(h("div",{"class":"vbanner",style:"border-left-color:"+V[1]},[h("div",{"class":"vt",text:"Outcome "+j.v+" of 3: "+V[0]}),h("div",{"class":"note",text:V[2]+" ("+j.hit+" of "+j.total+" key points found.)"})]));
   var cmp=h("div",{"class":"cmp"});
   cmp.appendChild(h("div",{"class":"cmpb"},[h("h3",{text:"Your take"}),h("p",{text:ss.text||""})]));
-  cmp.appendChild(h("div",{"class":"cmpb site"},[h("h3",{text:"The site's summary"}),h("p",{text:siteParagraph(S)})]));
+  cmp.appendChild(h("div",{"class":"cmpb site"},[h("h3",{text:"The site's summary"}),S.out.sections?secView(S,false):h("p",{text:siteParagraph(S)})]));
   wrap.appendChild(cmp);
   if(j.v===2||j.v===1){
     wrap.appendChild(h("h3",{text:j.v===2?"What you left out":"Key points to look for when you read again"}));
@@ -1043,6 +1053,7 @@ function cartoonReport(S,ss){
   else body.push(h("div",{"class":"cbub",text:"Nothing obvious left out. Check the numbers themselves."}));
   grid.appendChild(cPanel("4","How your read went",body));
   if(S.id==="eia"){[["5","Refineries, imports and demand","a"],["6","Stocks: what changed and the 6-week track","b"]].forEach(function(q){var ew=eiaView(true,q[2]);if(ew){var pn=cPanel(q[0],q[1],q[2]==="a"?[eiaRefinery(true),ew]:[ew]);pn.className+=" wide";grid.appendChild(pn)}})}
+  if(S.id==="fed"&&o.sections){var pn7=cPanel("5","Inside the minutes: the 7 sections",[secView(S,true)]);pn7.className+=" wide";grid.appendChild(pn7)}
   if(S.id==="bls"){var jw=jobsView(true);if(jw){var pn=cPanel("5","Jobs, pay and where the hiring was",[jw]);pn.className+=" wide";grid.appendChild(pn)}}
   wrap.appendChild(grid);
   wrap.appendChild(h("p",{"class":"cnote",text:"Drawn automatically from this item's site summary and your score, so it changes with each daily refresh."}));
