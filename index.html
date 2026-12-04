@@ -38,6 +38,7 @@ p{margin:0 0 10px}
 .sec .sech{margin:4px 0;line-height:1.5}.sci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.scn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--bg);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.sct{font-weight:700;font-size:13.5px;line-height:1.35}.scx{font-size:13.5px;line-height:1.5;margin-top:2px}.scg{font-size:12px;color:var(--mute);margin-top:3px}.sec.cs .sci{border:2px solid #222;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px;color:#222}.sec.cs .scn{background:#222;color:#ffd43b}.sec.cs .scg{color:#555}.sec.cs .sct{color:#222}
 .cotd{font-size:13px;line-height:1.5}.cotd .cotl{margin:4px 0 8px}.cottw{overflow-x:auto}.cott{border-collapse:collapse;font-size:11px;min-width:100%}.cott th,.cott td{border:1px solid var(--line);padding:3px 3px;text-align:right;white-space:nowrap}.cott th{text-align:center;font-weight:700}.cott th.sub{font-weight:500;color:var(--mute)}.cott td.rl{text-align:left;font-weight:600;white-space:normal;min-width:70px}.cott .mm{background:rgba(242,201,76,.22)}.cott td.up{color:#1d9e75;font-weight:600}.cott td.dn{color:#d6453d;font-weight:600}.cotn{font-size:11.5px;color:var(--mute);margin:6px 0}.cotd h4{margin:12px 0 4px;font-size:13px}.cots{margin:4px 0;padding-left:20px}.cots li{margin:4px 0}.cots li b{display:block}.cots li span{display:block;color:var(--mute)}.cotg{margin:4px 0;padding-left:18px}.cotg li{margin:4px 0}.cotd.cart{background:#fff;border:2.5px solid #2b2a33;border-radius:12px;padding:10px;color:#2b2a33}.cotd.cart .cott th,.cotd.cart .cott td{border-color:#2b2a33}.cotd.cart .cots li span,.cotd.cart .cotn,.cotd.cart .cott th.sub{color:#555}
 .chgbk{margin-top:8px}.cbk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cbc{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:11.5px;line-height:1.3}.cbc i{font-style:normal;color:var(--mute)}.cbc.g3 i{color:#1d9e75;font-weight:700}.cbc.g2 i{color:#d49a2a;font-weight:700}.cbc.g0 i{color:#8a8a8a}
+.livebar{border-top:1px solid var(--line);padding:7px 16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px}.livebar[hidden]{display:none}.lvb{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 16px;font-weight:700;font-size:13.5px;text-decoration:none;color:#1b1b1b;background:#f2c94c;border:2px solid #b8901d}.lvb .lvt{font-variant-numeric:tabular-nums;font-size:15px;min-width:48px;text-align:center}.livebar.live .lvb{background:#e02424;border-color:#9b1c1c;color:#fff;animation:lvpulse 1.2s ease-in-out infinite}.lvx{color:var(--mute);font-size:12.5px}.lvj{font-size:12.5px;color:var(--link);text-decoration:none;cursor:pointer}@keyframes lvpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,36,36,.55)}50%{box-shadow:0 0 0 8px rgba(224,36,36,0)}}@media(prefers-reduced-motion:reduce){.livebar.live .lvb{animation:none}}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -273,7 +274,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <body>
 <header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
-<nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div></header>
+<nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div><div id="livebar" class="livebar" hidden></div></header>
 <div class="wrap">
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg" hidden></span><span class="chip" id="c-date" hidden></span><span class="chip" id="c-save" hidden>Saving on this device</span></div>
 <div id="stale"></div>
@@ -1565,6 +1566,37 @@ try{setSave("Saved in this browser")}catch(e){}
       if(!cur){localStorage.setItem(k,inc);n++;return}
       try{var cs=(JSON.parse(cur)||{}).stamp||0,is=(JSON.parse(inc)||{}).stamp||0;if(is>cs){localStorage.setItem(k,inc);n++}}catch(e){}});
       msg("Restored "+n+" items. Reloading...");setTimeout(function(){location.reload()},900)}catch(e){msg("That file is not a Hub Desk backup.")}};r.readAsText(f)};
+})();
+
+(function(){
+  var bar=document.getElementById("livebar");if(!bar)return;
+  var EV=(window.DATA&&DATA.cal)||[];
+  var U={bls:"https://www.bls.gov/news.release/empsit.nr0.htm",cpi:"https://www.bls.gov/news.release/cpi.nr0.htm",ppi:"https://www.bls.gov/news.release/ppi.nr0.htm",jolts:"https://www.bls.gov/jlt/",fed:"https://www.federalreserve.gov/newsevents/pressreleases.htm",eia:"https://www.eia.gov/petroleum/supply/weekly/",cftc:"https://www.cftc.gov/dea/futures/other_sf.htm",tsy:"https://www.treasurydirect.gov/auctions/announcements-data-results/"};
+  function info(e){var t=e[1]||"",s=(e[2]||"").toLowerCase(),u,sec;
+    if(s==="bls"){sec="s-bls";u=/cpi|consumer price/i.test(t)?U.cpi:(/ppi|producer price/i.test(t)?U.ppi:(/jolts|job openings/i.test(t)?U.jolts:U.bls))}
+    else if(s==="fed"){sec="s-fed";u=U.fed}else if(s==="eia"){sec="s-eia";u=U.eia}else if(s==="cftc"){sec="s-cftc";u=U.cftc}else if(s==="treasury"||s==="tsy"){sec="s-tsy";u=U.tsy}
+    return {u:u,sec:sec}}
+  function two(n){return (n<10?"0":"")+n}
+  var key="";
+  function tick(){
+    var now=Date.now(),best=null,bd=0;
+    EV.forEach(function(e){var d=Date.parse(e[0])-now;if(d<=10*60*1000&&d>=-90*60*1000){if(!best||Math.abs(d)<Math.abs(bd)||(d>0&&bd<0)){best=e;bd=d}}});
+    if(!best){bar.hidden=true;key="";return}
+    var inf=info(best);if(!inf.u){bar.hidden=true;return}
+    var live=bd<=0,k=best[0]+best[1]+live;
+    if(k!==key){key=k;bar.textContent="";
+      var a=document.createElement("a");a.className="lvb";a.href=inf.u;a.target="_blank";a.rel="noopener";
+      var tm=document.createElement("span");tm.className="lvt";tm.id="lvtm";var lb=document.createElement("span");lb.id="lvlb";
+      a.appendChild(tm);a.appendChild(lb);bar.appendChild(a);
+      var ex=document.createElement("span");ex.className="lvx";var p=best[4]||{};
+      ex.textContent=[p.p?"Previous: "+p.p:"",p.e?"Expected: "+p.e:""].filter(Boolean).join("  |  ");if(ex.textContent)bar.appendChild(ex);
+      if(inf.sec){var j=document.createElement("a");j.className="lvj";j.textContent="Jump to my section";j.href="#"+inf.sec;bar.appendChild(j)}}
+    bar.className="livebar"+(live?" live":"");bar.hidden=false;
+    var tm2=document.getElementById("lvtm"),lb2=document.getElementById("lvlb");
+    if(live){var m=Math.floor(-bd/60000);tm2.textContent="LIVE";lb2.textContent=best[1]+" out now"+(m>0?" (+"+m+" min)":"")+": open live data and outcome"}
+    else{var s=Math.ceil(bd/1000);tm2.textContent=two(Math.floor(s/60))+":"+two(s%60);lb2.textContent="until "+best[1]+": open live data"}
+  }
+  tick();setInterval(tick,1000);
 })();
 </script>
 </body>
