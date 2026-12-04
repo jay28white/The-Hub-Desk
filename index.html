@@ -42,6 +42,7 @@ p{margin:0 0 10px}
 a.kpi.evk{display:block !important;text-decoration:none;color:var(--ink);cursor:pointer;border-top:3px solid #f2c94c}.evk .kv{font-variant-numeric:tabular-nums}.evk .evgo{margin-top:8px;display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--graybg);border:1px solid var(--line)}.evk.soon{border:2px solid #b8901d;border-top-width:3px;background:rgba(242,201,76,.14)}.evk.soon .evgo{background:#f2c94c;color:#1b1b1b;border-color:#b8901d}.evk.live{border:2px solid #9b1c1c;background:rgba(224,36,36,.16);animation:lvpulse 1.2s ease-in-out infinite}.evk.live .evgo{background:#e02424;color:#fff;border-color:#9b1c1c}@media(prefers-reduced-motion:reduce){.evk.live{animation:none}}
 .evo{margin-top:6px;font-size:12px;line-height:1.4;color:var(--mute)}.evo b{color:var(--ink)}.evo .act{display:block;margin:2px 0 4px;padding:5px 8px;border-radius:8px;background:rgba(29,158,117,.2);color:var(--ink);font-weight:700;font-size:12.5px}.evo .wait{display:block;margin:2px 0 4px;font-style:italic}
 .evg{margin:4px 0 6px}.evg .gh{font-weight:800;font-size:13px;padding:5px 8px;border-radius:8px}.evg .gh.down{background:rgba(224,36,36,.22);color:#ff7b7b}.evg .gh.up{background:rgba(29,158,117,.25);color:#4fd1a1}.evg .gh.flat,.evg .gh.wait{background:var(--graybg);color:var(--mute);font-weight:600}.evg .gn{font-size:11.5px;margin-top:3px;line-height:1.35}
+.evk.done{border:1px solid var(--line);border-top:3px solid #8a8a8a;background:transparent}.evk.done .kv,.evk.done .kd,.evk.done .evo,.evk.done .evo b{color:var(--mute)}.evk.done .evo .act{background:var(--graybg);color:var(--mute)}.evk.done .evg .gh{background:var(--graybg);color:var(--mute)}.evk.done .evgo{background:var(--graybg);color:var(--mute);border-color:var(--line)}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -1584,15 +1585,20 @@ try{setSave("Saved in this browser")}catch(e){}
   function two(n){return (n<10?"0":"")+n}
   function fillTile(){
     var t=document.getElementById("evtile");if(!t)return;var now=Date.now(),best=null,bd=0;
-    EV.forEach(function(e){var d=Date.parse(e[0])-now;if(d>=-90*60*1000){if(!best){best=e;bd=d}else{var bl=bd<=0,l=d<=0;if(l&&!bl||(l===bl&&d<bd)&&!(bl&&!l)){best=e;bd=d}}}});
+    var dk=function(ts){return new Date(ts+2*3600*1000).toISOString().slice(0,10)},past=null,fut=null;
+    EV.forEach(function(e){var ts=Date.parse(e[0]),d=ts-now;
+      if(d<=0){if(dk(ts)===dk(now)&&(e[3]||(e[4]&&e[4].a)||LIVEOUT[e[0]])&&(!past||ts>Date.parse(past[0])))past=e}
+      else if(!fut||ts<Date.parse(fut[0]))fut=e});
+    best=past||fut;if(fut&&Date.parse(fut[0])-now<=10*60*1000)best=fut;bd=best?Date.parse(best[0])-now:0;
     if(!best){t.querySelector(".kv").textContent="None";t.querySelector(".kd").textContent="No event in the calendar";return}
     var inf=info(best);if(inf.u)t.href=inf.u;
     var s=Math.max(0,Math.ceil(bd/1000)),txt,cls="kpi evk";
-    if(bd<=0){txt="LIVE";cls+=" live"}
+    var done=bd<=0&&-bd>=15*60*1000;
+    if(bd<=0){if(done){txt="FINAL";cls+=" done"}else{txt="LIVE";cls+=" live"}}
     else if(s>=86400){txt=Math.floor(s/86400)+"d "+Math.floor((s%86400)/3600)+"h"}
     else if(s>=3600){txt=Math.floor(s/3600)+"h "+two(Math.floor((s%3600)/60))+"m"}
     else{txt=two(Math.floor(s/60))+":"+two(s%60);if(s<=600)cls+=" soon"}
-    t.className=cls;t.querySelector(".kl").textContent=bd<=0?"EVENT OUT NOW":"NEXT EVENT";
+    t.className=cls;t.querySelector(".kl").textContent=bd<=0?(done?"RESULT":"EVENT OUT NOW"):"NEXT EVENT";
     t.querySelector(".kv").textContent=txt;
     var dd=new Date(Date.parse(best[0]));var lt=dd.toLocaleString("en-AU",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"});
     t.querySelector(".kd").textContent=best[1]+" ("+lt+" Perth)";
@@ -1607,12 +1613,12 @@ try{setSave("Saved in this browser")}catch(e){}
         ev.appendChild(gb)}
       if(pp.p){var l1=document.createElement("div");l1.innerHTML="<b>Previous:</b> ";l1.appendChild(document.createTextNode(sh(pp.p)));ev.appendChild(l1)}
       if(pp.e){var l2=document.createElement("div");l2.title=pp.e;l2.innerHTML="<b>Expected:</b> ";l2.appendChild(document.createTextNode(sh(pp.e)));ev.appendChild(l2)}}
-    t.querySelector(".evgo").textContent=bd<=0?"Open live data and outcome \u203A":(s<=600?"Open live data \u203A":"Open source page \u203A")}
+    t.querySelector(".evgo").textContent=bd<=0?(done?"Open source page \u203A":"Open live data and outcome \u203A"):(s<=600?"Open live data \u203A":"Open source page \u203A")}
   window.__evFill=fillTile;
   var key="";
   function tick(){
     var now=Date.now(),best=null,bd=0;
-    EV.forEach(function(e){var d=Date.parse(e[0])-now;if(d<=10*60*1000&&d>=-90*60*1000){if(!best||Math.abs(d)<Math.abs(bd)||(d>0&&bd<0)){best=e;bd=d}}});
+    EV.forEach(function(e){var d=Date.parse(e[0])-now;if(d<=10*60*1000&&d>=-15*60*1000){if(!best||Math.abs(d)<Math.abs(bd)||(d>0&&bd<0)){best=e;bd=d}}});
     if(!best){bar.hidden=true;key="";return}
     var inf=info(best);if(!inf.u){bar.hidden=true;return}
     var live=bd<=0,k=best[0]+best[1]+live;
@@ -1628,11 +1634,11 @@ try{setSave("Saved in this browser")}catch(e){}
     if(live){var m=Math.floor(-bd/60000);tm2.textContent="LIVE";lb2.textContent=best[1]+" out now"+(m>0?" (+"+m+" min)":"")+": open live data and outcome"}
     else{var s=Math.ceil(bd/1000);tm2.textContent=two(Math.floor(s/60))+":"+two(s%60);lb2.textContent="until "+best[1]+": open live data"}
   }
-  function inWin(){var n=Date.now();return EV.some(function(e){var d=Date.parse(e[0])-n;return d<=2*60*1000&&d>=-90*60*1000})}
+  function inWin(){var n=Date.now();return EV.some(function(e){var d=Date.parse(e[0])-n;return d<=2*60*1000&&d>=-20*60*1000})}
   var LIVEOUT={},lastB=0;
   function tryBls(){
     var n=Date.now();if(n-lastB<15000)return;
-    var ev=null;EV.forEach(function(e){var d=Date.parse(e[0])-n;if(/jobs report/i.test(e[1])&&(e[2]||"").toLowerCase()==="bls"&&d<=0&&d>=-90*60*1000)ev=e});
+    var ev=null;EV.forEach(function(e){var d=Date.parse(e[0])-n;if(/jobs report/i.test(e[1])&&(e[2]||"").toLowerCase()==="bls"&&d<=0&&d>=-20*60*1000)ev=e});
     if(!ev||LIVEOUT[ev[0]]||(ev[4]&&ev[4].a))return;lastB=n;
     var dt=new Date(Date.parse(ev[0])),per="M"+two(dt.getUTCMonth()+1),yr=String(dt.getUTCFullYear());
     // report month is the month before the release date
