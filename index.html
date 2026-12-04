@@ -36,6 +36,7 @@ p{margin:0 0 10px}
 .links a.opened .tick{background:var(--teal);border-color:var(--teal);color:var(--bg)}
 .nws{display:block;margin-top:4px}.nw{display:block;font-size:12px;color:var(--mute);line-height:1.35;padding:3px 0 3px 8px;border-left:2px solid var(--line);margin-top:3px}.nw b{color:var(--text,inherit);font-weight:600}.nw em{font-style:normal;opacity:.75}.nw.mp{border-left-color:var(--teal)}.nwa{display:block;font-size:11px;color:var(--mute);margin-top:4px;opacity:.8}
 .sec .sech{margin:4px 0;line-height:1.5}.sci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.scn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--bg);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.sct{font-weight:700;font-size:13.5px;line-height:1.35}.scx{font-size:13.5px;line-height:1.5;margin-top:2px}.scg{font-size:12px;color:var(--mute);margin-top:3px}.sec.cs .sci{border:2px solid #222;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px;color:#222}.sec.cs .scn{background:#222;color:#ffd43b}.sec.cs .scg{color:#555}.sec.cs .sct{color:#222}
+.cotd{font-size:13px;line-height:1.5}.cotd .cotl{margin:4px 0 8px}.cottw{overflow-x:auto}.cott{border-collapse:collapse;font-size:11px;min-width:100%}.cott th,.cott td{border:1px solid var(--line);padding:3px 3px;text-align:right;white-space:nowrap}.cott th{text-align:center;font-weight:700}.cott th.sub{font-weight:500;color:var(--mute)}.cott td.rl{text-align:left;font-weight:600;white-space:normal;min-width:70px}.cott .mm{background:rgba(242,201,76,.22)}.cott td.up{color:#1d9e75;font-weight:600}.cott td.dn{color:#d6453d;font-weight:600}.cotn{font-size:11.5px;color:var(--mute);margin:6px 0}.cotd h4{margin:12px 0 4px;font-size:13px}.cots{margin:4px 0;padding-left:20px}.cots li{margin:4px 0}.cots li b{display:block}.cots li span{display:block;color:var(--mute)}.cotg{margin:4px 0;padding-left:18px}.cotg li{margin:4px 0}.cotd.cart{background:#fff;border:2.5px solid #2b2a33;border-radius:12px;padding:10px;color:#2b2a33}.cotd.cart .cott th,.cotd.cart .cott td{border-color:#2b2a33}.cotd.cart .cots li span,.cotd.cart .cotn,.cotd.cart .cott th.sub{color:#555}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -377,7 +378,7 @@ var SESSIONS = [
      table:[["Move","Dollar","Gold (typical)"],["Real yield rises","Up","Down"],["Real yield falls","Down","Up"],["Weak auction demand","Up (yields rise)","Down"]],
      keys:[["the 10-year yield level",/10[- ]?y|10[- ]?year|4\.9|5\.1|yield/i],["real yield",/real/i],["direction versus a week ago",/up|down|rose|fell|higher|lower|rise|drop/i],["auctions or demand",/auction|bid|tail|demand/i],["gold link",/gold/i]] } },
  { id:"cftc", n:5, title:"Commodity Futures Trading Commission: how crowded is gold", box:"5 CFTC",
-   links:[["Disaggregated report, short format (Metals)","https://www.cftc.gov/dea/futures/other_sf.htm","Press Ctrl+F and search GOLD - COMMODITY. Read the Managed Money Long and Short columns, then the Changes row below them"],["COT Public Reporting search (filter to gold)","https://publicreporting.cftc.gov/","Table you can search and filter by market name"],["Disaggregated report, long format (everything, raw text)","https://www.cftc.gov/dea/futures/other_lf.htm","Same data as the short format, much longer"],["COMEX legacy report, futures only","https://www.cftc.gov/dea/futures/deacmxsf.htm","Gold is the first section"],["COT release schedule","https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm","Dec: 4, 11, 18, 28"],["COT home and explanations","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",""]],
+   links:[["Disaggregated report, short format (Metals)","https://www.cftc.gov/dea/futures/other_sf.htm","Ctrl+F: GOLD - COMMODITY. Use the first match (the second is Micro Gold). The decoder below shows how to read it"],["COT Public Reporting search (filter to gold)","https://publicreporting.cftc.gov/","Table you can search and filter by market name"],["Disaggregated report, long format (everything, raw text)","https://www.cftc.gov/dea/futures/other_lf.htm","Same data as the short format, much longer"],["COMEX legacy report, futures only","https://www.cftc.gov/dea/futures/deacmxsf.htm","Gold is the first section"],["COT release schedule","https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm","Dec: 4, 11, 18, 28"],["COT home and explanations","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",""]],
    prompts:["What is the report date (positions are as of a Tuesday)?","Find Managed Money long and short for gold. What is the net?","Is net long rising or falling versus last week?","Does it look crowded, balanced or washed out?"],
    out:{ head:"Speculators are still solidly long gold, but not at an extreme.",
      points:["Report of 17 Nov: managed money long 121,994 contracts, short 19,052, so net long about 102,900 (3 Nov was about 103,600, so roughly flat).","The older legacy view showed non-commercial net long of 166,132, down 23,975 on the week, so some selling had begun.","Positioning is a context tool, not a trigger. Very high net long means less fuel for further gains and more risk of a sharp drop; very low means selling may be exhausted. Readings near the middle tell you little.","The report lags: data is as of Tuesday and published Friday 3:30 pm ET. Because of a holiday, the report for 24 Nov positions is due Mon 30 Nov (Tue 1 Dec, 4:30 am Perth)."],
@@ -827,6 +828,41 @@ function figCftc(cart){
   sl.forEach(function(x,i){var hgt=16+44*(x[1]-lo)/((hi-lo)||1),bx=20+i*(bw+12),last=i===n-1;s+='<rect x="'+bx.toFixed(1)+'" y="'+(318-hgt).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="3" fill="#f2c94c" stroke="'+FINK+'" stroke-width="'+(last?2.5:1)+'" opacity="'+(last?1:.55)+'"/>'+fT((bx+bw/2).toFixed(1),(312-hgt).toFixed(1),Math.round(x[1]/1000)+"k",{s:10.5,w:last?800:500})+fT((bx+bw/2).toFixed(1),334,fdl(x[0]),{s:10,w:500,op:.7})});
   return fWrap(fSvg(342,"Gold managed money net long "+fN(m[1]),s),cart)}
 var FIGS={bls:["How the jobs report adds up",figBls],fed:["The committee and the rate",figFed],tsy:["Yields and gold: the seesaw",figTsy],cftc:["Who is betting on gold",figCftc]};
+function cotDecode(cart){
+  var C=window.DATA&&DATA.cotgold;if(!C)return null;var M=window.DATA.mm||[];
+  var p=C.pos,c=C.chg,pc=C.pct,tr=C.tr;
+  var w=h("div",{"class":"cotd"+(cart?" cart":"")});
+  function fs(n){return (n>0?"+":(n<0?"−":""))+Math.abs(n).toLocaleString("en-US")}
+  w.appendChild(h("p",{"class":"cotl",text:"On the CFTC page press Ctrl+F and search GOLD - COMMODITY. Use the first match: GOLD - COMMODITY EXCHANGE INC. (CFTC code "+C.code+", contracts of 100 troy ounces, open interest "+C.oi.toLocaleString("en-US")+"). The second match is Micro Gold (10 ounce contracts), skip it. Report date: "+fdl(C.date)+"."}));
+  var groups=[["Producer / merchant",["Long","Short"],"hedgers: miners, refiners, jewellers"],["Swap dealers",["Long","Short","Spread"],"banks facing clients"],["Managed money",["Long","Short","Spread"],"hedge funds: the speculators we track"],["Other reportables",["Long","Short","Spread"],"other large traders"]];
+  var t=h("table",{"class":"cott"}),h1=h("tr"),h2=h("tr");
+  groups.forEach(function(g,gi){h1.appendChild(h("th",{colspan:g[1].length,"class":gi===2?"mm":"",text:g[0]}));g[1].forEach(function(x){h2.appendChild(h("th",{"class":(gi===2?"mm ":"")+"sub",text:x}))})});
+  var th0=h("th",{rowspan:2,text:""});h1.insertBefore(th0,h1.firstChild);t.appendChild(h1);t.appendChild(h2);
+  var mmi=[5,6,7];
+  function row(label,arr,fmt,cls){var tr_=h("tr");tr_.appendChild(h("td",{"class":"rl",text:label}));arr.forEach(function(v,i){var k=(mmi.indexOf(i)>=0?"mm ":"")+(cls?cls(v):"");tr_.appendChild(h("td",{"class":k,text:fmt(v)}))});t.appendChild(tr_)}
+  row("Positions",p,function(v){return v.toLocaleString("en-US")});
+  row("Change from last week",c,fs,function(v){return v>0?"up":(v<0?"dn":"")});
+  row("% of open interest",pc,function(v){return v.toFixed(1)+"%"});
+  row("Number of traders",tr,String);
+  w.appendChild(h("div",{"class":"cottw"},[t]));
+  w.appendChild(h("div",{"class":"cotn",text:"Spread = a trader holding both long and short, so it neither adds nor removes from the net bet. Net long = Long minus Short. The shaded Managed Money columns are the ones to read."}));
+  var ml=p[5],ms=p[6],net=ml-ms,dl=c[5],ds=c[6],dnet=dl-ds;
+  var swNet=p[3]-p[2],pmNet=p[1]-p[0],orNet=p[8]-p[9],ratio=ml/ms;
+  var lo=null,hi=null;M.slice(0,8).forEach(function(r){if(lo==null||r[1]<lo)lo=r[1];if(hi==null||r[1]>hi)hi=r[1]});
+  w.appendChild(h("h4",{text:"Read it in 4 steps"}));
+  var st=[
+   ["Positions: Managed Money Long and Short","Long "+ml.toLocaleString("en-US")+", short "+ms.toLocaleString("en-US")+". Net long = "+net.toLocaleString("en-US")+". Longs outnumber shorts "+ratio.toFixed(1)+" to 1, so speculators are clearly bullish on gold."],
+   ["Change row: what they did this week","Longs "+fs(dl)+", shorts "+fs(ds)+", so net long moved "+fs(dnet)+". Spreads "+fs(c[7])+". "+(dnet<0?"Speculators got slightly less bullish: a few more shorts, barely more longs.":"Speculators got slightly more bullish.")],
+   ["% of open interest: how big they are","Managed money longs are "+pc[5].toFixed(1)+"% of all open contracts and shorts only "+pc[6].toFixed(1)+"%. A large long share means a crowd that can all want to sell at once."],
+   ["Compare with recent weeks",lo!=null?"Net long over the last "+Math.min(8,M.length)+" weeks ran from "+lo.toLocaleString("en-US")+" to "+hi.toLocaleString("en-US")+"; this week's "+net.toLocaleString("en-US")+" is "+(net<=lo?"the lowest of them":"within that range")+".":"Check the 8-week chart."]];
+  var ol=h("ol",{"class":"cots"});st.forEach(function(s){ol.appendChild(h("li",{},[h("b",{text:s[0]}),h("span",{text:s[1]})]))});w.appendChild(ol);
+  w.appendChild(h("h4",{text:"The other groups, in one line each"}));
+  var ul=h("ul",{"class":"cotg"});
+  [["Swap dealers","net short "+swNet.toLocaleString("en-US")+". Big and normal: banks take the other side of what clients buy, so a large short here mirrors the bullish bets elsewhere. It is not a bearish signal."],["Producers and merchants","net short "+pmNet.toLocaleString("en-US")+". They sell gold forward to lock in prices, so a short here is routine hedging."],["Other reportables","net long "+orNet.toLocaleString("en-US")+" and "+fs(c[8])+" this week: other large traders also lean bullish but cut some."]].forEach(function(g){ul.appendChild(h("li",{},[h("b",{text:g[0]+": "}),h("span",{text:g[1]})]))});w.appendChild(ul);
+  w.appendChild(h("h4",{text:"What it means for gold"}));
+  var lines=["Positioning says speculators are still solidly long, so gold's recent strength has plenty of believers, but the crowd is not adding. Net long is "+(net<=lo?"at the bottom of its 8-week range":"inside its 8-week range")+" and shorts are growing faster than longs.","A long crowd is fuel that has already been spent: it can keep gold up, but if yields and the dollar keep rising (10-year at "+((DATA.series&&DATA.series.y10&&DATA.series.y10.filter(function(x){return x!=null}).slice(-1)[0])||"-")+"% on the latest reading) it is also a pool of buyers who could sell together. That makes a sharp drop easier than a sharp rise.","Use it as context, not a trigger. Read it together with yields (section 4) and the dollar. If net long keeps falling over the next few reports while real yields stay high, that agrees with a weaker gold. If net long turns up while yields ease, it agrees with a stronger gold."];
+  var ul2=h("ul",{"class":"cotg"});lines.forEach(function(l){ul2.appendChild(h("li",{text:l}))});w.appendChild(ul2);
+  return w}
 var EIAN=0;
 function eiaRefinery(cart){
   var E=window.DATA&&DATA.eia;if(!E)return null;
@@ -1138,6 +1174,7 @@ function cartoonReport(S,ss){
   grid.appendChild(cPanel("4","How your read went",body));
   if(S.id==="eia"){[["5","Refineries, imports and demand","a"],["6","Stocks: what changed and the 6-week track","b"]].forEach(function(q){var ew=eiaView(true,q[2]);if(ew){var pn=cPanel(q[0],q[1],q[2]==="a"?[eiaRefinery(true),ew]:[ew]);pn.className+=" wide";grid.appendChild(pn)}})}
   if(FIGS[S.id]&&S.id!=="bls"){var cf=FIGS[S.id][1](true);if(cf){var pf=cPanel("5",FIGS[S.id][0],[cf]);pf.className+=" wide";grid.appendChild(pf)}}
+  if(S.id==="cftc"){var cd2=cotDecode(true);if(cd2){var pc2=cPanel("6","Reading the gold table",[cd2]);pc2.className+=" wide";grid.appendChild(pc2)}}
   if(S.id==="fed"&&o.sections){var pn7=cPanel("6","Inside the minutes: the 7 sections",[secView(S,true)]);pn7.className+=" wide";grid.appendChild(pn7)}
   if(S.id==="bls"){var jw=jobsView(true);if(jw){var pn=cPanel("5","Jobs, pay and where the hiring was",[figBls(true)||h("span"),jw]);pn.className+=" wide";grid.appendChild(pn)}}
   wrap.appendChild(grid);
@@ -1153,6 +1190,7 @@ function revealPanel(S,ss){
   var t=h("table");o.table.forEach(function(r,ri){var tr=h("tr");r.forEach(function(c){tr.appendChild(h(ri===0?"th":"td",{text:c}))});t.appendChild(tr)});
   box.appendChild(h("div",{"class":"tbl"},[t]));
   if(FIGS[S.id]){var ff=FIGS[S.id][1](false);if(ff){box.appendChild(h("h3",{text:FIGS[S.id][0]}));box.appendChild(ff)}}
+  if(S.id==="cftc"){var cd=cotDecode(false);if(cd){box.appendChild(h("h3",{text:"The gold table, decoded"}));box.appendChild(cd)}}
   if(S.id==="eia"){var rfg=eiaRefinery(false);if(rfg){box.appendChild(h("h3",{text:"Where the oil goes: US refineries this week"}));box.appendChild(rfg)}}
 
   var fbOut=h("div");box.appendChild(fbOut);
@@ -1191,6 +1229,7 @@ function buildSession(S,i){
     var extra=S.links.filter(function(_,i){return go.indexOf(i)<0});
     if(extra.length){var det=h("details",{},[h("summary",{text:"More sources (optional, skip if short of time)"})]);var lk2=h("div",{"class":"links"});extra.forEach(function(l){lk2.appendChild(mkLink(l))});det.appendChild(lk2);L.appendChild(det)}
   }
+  if(S.id==="cftc"&&window.DATA&&DATA.cotgold){L.appendChild(h("details",{open:"open",style:"margin-top:10px"},[h("summary",{text:"How to read the GOLD table (decoder)",style:"font-weight:700"}),cotDecode(false)]))}
   if(S.wrap){
     L.appendChild(h("p",{"class":"note",text:"Use your own charting site for these three numbers (none of the five sites publishes them)."}));
     ss.f=ss.f||{dxy:"",real:"",gold:"",pd:"",pg:""};
