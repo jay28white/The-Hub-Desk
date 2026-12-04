@@ -37,6 +37,7 @@ p{margin:0 0 10px}
 .nws{display:block;margin-top:4px}.nw{display:block;font-size:12px;color:var(--mute);line-height:1.35;padding:3px 0 3px 8px;border-left:2px solid var(--line);margin-top:3px}.nw b{color:var(--text,inherit);font-weight:600}.nw em{font-style:normal;opacity:.75}.nw.mp{border-left-color:var(--teal)}.nwa{display:block;font-size:11px;color:var(--mute);margin-top:4px;opacity:.8}
 .sec .sech{margin:4px 0;line-height:1.5}.sci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.scn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--bg);font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.sct{font-weight:700;font-size:13.5px;line-height:1.35}.scx{font-size:13.5px;line-height:1.5;margin-top:2px}.scg{font-size:12px;color:var(--mute);margin-top:3px}.sec.cs .sci{border:2px solid #222;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px;color:#222}.sec.cs .scn{background:#222;color:#ffd43b}.sec.cs .scg{color:#555}.sec.cs .sct{color:#222}
 .cotd{font-size:13px;line-height:1.5}.cotd .cotl{margin:4px 0 8px}.cottw{overflow-x:auto}.cott{border-collapse:collapse;font-size:11px;min-width:100%}.cott th,.cott td{border:1px solid var(--line);padding:3px 3px;text-align:right;white-space:nowrap}.cott th{text-align:center;font-weight:700}.cott th.sub{font-weight:500;color:var(--mute)}.cott td.rl{text-align:left;font-weight:600;white-space:normal;min-width:70px}.cott .mm{background:rgba(242,201,76,.22)}.cott td.up{color:#1d9e75;font-weight:600}.cott td.dn{color:#d6453d;font-weight:600}.cotn{font-size:11.5px;color:var(--mute);margin:6px 0}.cotd h4{margin:12px 0 4px;font-size:13px}.cots{margin:4px 0;padding-left:20px}.cots li{margin:4px 0}.cots li b{display:block}.cots li span{display:block;color:var(--mute)}.cotg{margin:4px 0;padding-left:18px}.cotg li{margin:4px 0}.cotd.cart{background:#fff;border:2.5px solid #2b2a33;border-radius:12px;padding:10px;color:#2b2a33}.cotd.cart .cott th,.cotd.cart .cott td{border-color:#2b2a33}.cotd.cart .cots li span,.cotd.cart .cotn,.cotd.cart .cott th.sub{color:#555}
+.chgbk{margin-top:8px}.cbk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cbc{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:11.5px;line-height:1.3}.cbc i{font-style:normal;color:var(--mute)}.cbc.g3 i{color:#1d9e75;font-weight:700}.cbc.g2 i{color:#d49a2a;font-weight:700}.cbc.g0 i{color:#8a8a8a}
 .links small{display:block;color:var(--mute);font-size:12px}
 ul.q{margin:4px 0 0;padding-left:20px;color:var(--ink)}
 ul.q li{margin:2px 0}
@@ -280,7 +281,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div class="kpis" id="kpis"></div>
 <h2 id="pathway">The daily reading pathway</h2>
 <svg class="flow" id="flow" viewBox="0 0 640 770" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
-<p class="note" style="text-align:center;margin-top:14px">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p>
+<p class="note" style="text-align:center;margin-top:14px">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p><div id="chgbk" class="chgbk"></div>
 
 <div class="rgrid">
 <div>
@@ -461,7 +462,7 @@ function statusOf(i){return sess(SESSIONS[i].id).revealed?"done":(unlocked(i)?"r
 
 var HICO={bls:"👷",eia:"🛢️",fed:"🏛️",tsy:"🏦",cftc:"👥",wrap:"🪙"};
 var FLOWNAME={bls:["Bureau of Labor","Statistics"],eia:["Energy Information","Administration"],fed:["Federal Reserve"],tsy:["U.S. Treasury"],cftc:["Commodity Futures","Trading Commission"]};
-function chargeInfo(){var tot=0,parts=[];SESSIONS.forEach(function(S){var ss=sess(S.id),v=ss.revealed?judge(S,ss).v:0;tot+=v;parts.push((S.wrap?"Gold":FLOWNAME[S.id].join(" "))+": "+(v?v+" of 3":"not scored yet"))});return {p:tot/(3*SESSIONS.length),parts:parts}}
+function chargeInfo(){var tot=0,parts=[],rows=[];SESSIONS.forEach(function(S){var ss=sess(S.id),v=ss.revealed?judge(S,ss).v:0;tot+=v;parts.push((S.wrap?"Gold":FLOWNAME[S.id].join(" "))+": "+(v?v+" of 3":"not scored yet"));rows.push([S.n,S.wrap?"Gold":FLOWNAME[S.id].join(" "),v])});return {p:tot/(3*SESSIONS.length),parts:parts,rows:rows,tot:tot}}
 function chargeCol(p){if(p<=0)return "#8a8a8a";return "hsl("+Math.round(40+100*p)+","+Math.round(15+65*p)+"%,"+Math.round(48-6*p)+"%)"}
 var BAT={a:-0.6,raf:0,t:0,hover:false};
 function drawFlow(){
@@ -515,6 +516,8 @@ function drawFlow(){
     svg.appendChild(g)});
   // ---- 3D battery: today's reading charge ----
   var wi=SESSIONS.length-1,GS=SESSIONS[wi],gst=statusOf(wi),ci=chargeInfo(),pc=ci.p,pct=Math.round(pc*100);
+  (function(){var bk=$("#chgbk");if(!bk)return;bk.textContent="";var cs=h("div",{"class":"cbk"});ci.rows.forEach(function(r){cs.appendChild(h("span",{"class":"cbc "+(r[2]===3?"g3":(r[2]?"g2":"g0"))},[h("b",{text:r[0]+" "+r[1]}),h("i",{text:r[2]?r[2]+" of 3":"not scored yet"})]))});
+   bk.appendChild(cs);var mx=ci.rows.length*3;bk.appendChild(h("p",{"class":"note",style:"text-align:center;margin:8px auto 0;max-width:560px",text:"The battery is not a completion bar. It is the total of your outcome scores (1 to 3 each) over all "+ci.rows.length+" sections: "+ci.tot+" of "+mx+" = "+pct+"%. Reading the first five sections cannot take it past "+Math.round(100*(mx-3)/mx)+"% because section "+ci.rows.length+" (Gold) is scored only after you write it, and each section needs 3 of 3 to count in full."}))})();
   var cx0=320,cy0=662,SC=1.6,W=170,H=60,D=40,T=16*Math.PI/180,cT=Math.cos(T),sT=Math.sin(T);
   var bg=mk("g",{"class":"n",tabindex:0,role:"button","aria-label":"Gold, reading charge "+pct+" percent"});
   var ttb=mk("title",{});ttb.textContent="Reading charge "+pct+"%. "+ci.parts.join("; ")+".";bg.appendChild(ttb);
@@ -827,7 +830,34 @@ function figCftc(cart){
   var bw=(440-(n-1)*12)/n;
   sl.forEach(function(x,i){var hgt=16+44*(x[1]-lo)/((hi-lo)||1),bx=20+i*(bw+12),last=i===n-1;s+='<rect x="'+bx.toFixed(1)+'" y="'+(318-hgt).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="3" fill="#f2c94c" stroke="'+FINK+'" stroke-width="'+(last?2.5:1)+'" opacity="'+(last?1:.55)+'"/>'+fT((bx+bw/2).toFixed(1),(312-hgt).toFixed(1),Math.round(x[1]/1000)+"k",{s:10.5,w:last?800:500})+fT((bx+bw/2).toFixed(1),334,fdl(x[0]),{s:10,w:500,op:.7})});
   return fWrap(fSvg(342,"Gold managed money net long "+fN(m[1]),s),cart)}
-var FIGS={bls:["How the jobs report adds up",figBls],fed:["The committee and the rate",figFed],tsy:["Yields and gold: the seesaw",figTsy],cftc:["Who is betting on gold",figCftc]};
+function figWrap(cart){
+  var id="fw"+(++FIGN),G="#1d9e75",R="#d6453d",Y="#8a8a8a",O="#d49a2a";
+  var src=[["bls","Jobs, inflation"],["eia","Oil and refineries"],["fed","Fed and rates"],["tsy","Treasury yields"],["cftc","Gold positioning"]];
+  var D=window.DATA||{},key={};
+  try{if(D.jobs)key.bls="+"+fN(D.jobs.payrolls)+" jobs, unemp "+D.jobs.unemp+"%"}catch(e){}
+  try{if(D.eia)key.eia="crude stocks "+fSg(D.eia.chg[0][1],1)+"m bbl"}catch(e){}
+  try{if(D.fedvote)key.fed=D.fedvote.range[0].toFixed(2)+"% to "+D.fedvote.range[1].toFixed(2)+"%"}catch(e){}
+  try{if(D.series){var y=D.series.y10.filter(function(x){return x!=null});key.tsy="10-yr "+y[y.length-1].toFixed(2)+"%"}}catch(e){}
+  try{if(D.mm&&D.mm[0])key.cftc="net long "+fN(D.mm[0][1])}catch(e){}
+  var c={bear:0,neutral:0,bull:0},s="";
+  var cols={bear:R,neutral:Y,bull:G},lbl={bear:"Bearish",neutral:"Neutral",bull:"Bullish"};
+  src.forEach(function(x,i){var v=sess(x[0]).sig;if(v&&c[v]!=null)c[v]++});
+  var sc=c.bull-c.bear,lean=sc<=-2?"leans bearish for gold":(sc>=2?"leans bullish for gold":"is mixed");
+  s+=fMk(id,R)+fMk(id,G)+fMk(id,Y);
+  src.forEach(function(x,i){var y=14+i*60,v=sess(x[0]).sig,col=v?cols[v]:Y;
+    s+='<rect x="8" y="'+y+'" width="214" height="48" rx="9" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/><circle cx="29" cy="'+(y+24)+'" r="12" fill="'+col+'" stroke="'+FINK+'" stroke-width="2"/>'+fT(29,y+29,i+1,{s:13,w:800,c:"#fff"})+fT(48,y+20,x[1],{a:"start",s:12.5})+fT(48,y+36,key[x[0]]||"",{a:"start",s:10.5,w:500,op:.75})
+    +'<rect x="156" y="'+(y+8)+'" width="60" height="16" rx="8" fill="'+col+'" opacity="'+(v?1:.35)+'"/>'+fT(186,y+20,v?lbl[v]:"not set",{s:10,w:700,c:"#fff"})
+    +fAr(id,"M224 "+(y+24)+"C250 "+(y+24)+" 252 170 276 170",col)});
+  var ang=Math.max(-15,Math.min(15,sc*5)),rad=ang*Math.PI/180,bx=372,by=150,hl=75,lx=bx-hl*Math.cos(rad),ly=by-hl*Math.sin(rad),rx=bx+hl*Math.cos(rad),ry=by+hl*Math.sin(rad);
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="'+(bx-3)+'" y="'+by+'" width="6" height="96" fill="#8a5a2b"/><path d="M'+(bx-34)+' 258h68v10h-68z" fill="#8a5a2b"/><circle cx="'+bx+'" cy="'+by+'" r="7" fill="#f2c94c"/><line x1="'+lx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+rx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke-width="5" stroke-linecap="round"/></g>';
+  function pan(x,y,col,n,t){return '<g stroke="'+FINK+'" stroke-width="2"><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x-26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><path d="M'+(x-32).toFixed(1)+' '+(y+40).toFixed(1)+'h64a32 20 0 0 1-64 0z" fill="'+col+'" stroke-width="2.5" stroke-linejoin="round"/></g>'+fT(x.toFixed(1),(y+38).toFixed(1),n,{s:14,w:800,c:"#fff"})+fT(x.toFixed(1),(y+72).toFixed(1),t,{s:11})}
+  s+=pan(lx,ly,R,c.bear,"Gold down")+pan(rx,ry,G,c.bull,"Gold up");
+  s+=fT(bx,288,"Neutral reads: "+c.neutral,{s:11,w:600,op:.8});
+  s+=fT(bx,303,"Your composite",{s:12,w:600});
+  s+=fT(bx,319,lean,{s:13,w:800,c:sc<=-2?R:(sc>=2?G:O)});
+  s+=fT(bx,334,"Your own tally, not a forecast.",{s:10.5,w:500,op:.7});
+  return fWrap(fSvg(344,"Five readings add up: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish; composite "+lean,s),cart)}
+var FIGS={bls:["How the jobs report adds up",figBls],fed:["The committee and the rate",figFed],tsy:["Yields and gold: the seesaw",figTsy],cftc:["Who is betting on gold",figCftc],wrap:["How the five readings add up to gold",figWrap]};
 function cotDecode(cart){
   var C=window.DATA&&DATA.cotgold;if(!C)return null;var M=window.DATA.mm||[];
   var p=C.pos,c=C.chg,pc=C.pct,tr=C.tr;
