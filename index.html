@@ -858,21 +858,34 @@ function figWrap(cart){
   s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="'+(bx-3)+'" y="'+by+'" width="6" height="96" fill="#8a5a2b"/><path d="M'+(bx-34)+' 258h68v10h-68z" fill="#8a5a2b"/><circle cx="'+bx+'" cy="'+by+'" r="7" fill="#f2c94c"/><line x1="'+lx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+rx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke-width="5" stroke-linecap="round"/></g>';
   function pan(x,y,col,n,t){return '<g stroke="'+FINK+'" stroke-width="2"><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x-26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+26).toFixed(1)+'" y2="'+(y+40).toFixed(1)+'"/><path d="M'+(x-32).toFixed(1)+' '+(y+40).toFixed(1)+'h64a32 20 0 0 1-64 0z" fill="'+col+'" stroke-width="2.5" stroke-linejoin="round"/></g>'+fT(x.toFixed(1),(y+38).toFixed(1),n,{s:14,w:800,c:"#fff"})+fT(x.toFixed(1),(y+72).toFixed(1),t,{s:11})}
   s+=pan(lx,ly,R,c.bear,"Gold down")+pan(rx,ry,G,c.bull,"Gold up");
-  var ns=window.__evState&&window.__evState();
-  if(ns){var tr=ns.trend,post=ns.mode==="post",ad=null,dc={up:G,down:R,flat:Y},dn={up:"\u25B2 bullish",down:"\u25BC bearish",flat:"\u25AC flat"};
+  var ns=window.__evState&&window.__evState(),H=344,s2="",money=function(n){return "$"+Math.abs(Math.round(n)).toLocaleString("en-US")};
+  if(ns){var tr=ns.trend,post=ns.mode==="post",ad=null,dc={up:G,down:R,flat:Y},dn={up:"▲ bullish",down:"▼ bearish",flat:"▬ flat"},y0=358;
     if(post)ad=(ns.after&&ns.after.dir!=="flat")?ns.after.dir:(ns.pp.g||null);
-    var ttl=String(ns.ev[1]).replace(/^(November|December|October)\s+/i,"").slice(0,22);
-    var bc=tr?dc[tr.dir]:Y,ac=ad?dc[ad]:Y;
-    s+='<rect x="258" y="12" width="104" height="46" rx="8" fill="'+bc+'" fill-opacity=".14" stroke="'+bc+'" stroke-width="2"/>'+fT(310,28,"Gold before news",{s:10.5,w:600,op:.85})+fT(310,47,tr?dn[tr.dir]:"n/a",{s:13,w:800,c:bc});
-    s+='<rect x="368" y="12" width="104" height="46" rx="8" fill="'+ac+'" fill-opacity=".14" stroke="'+ac+'" stroke-width="2"/>'+fT(420,28,ttl,{s:10.5,w:600,op:.85})+fT(420,47,post?(ad?dn[ad]:"waiting"):"due "+(ns.bd>3600000?Math.floor(ns.bd/3600000)+"h":Math.ceil(ns.bd/60000)+"m"),{s:13,w:800,c:ac});
-    if(tr&&tr.dir!=="flat")s+=fAr(id,"M310 62L"+(tr.dir==="down"?(lx+2).toFixed(1)+" "+(ly+12).toFixed(1):(rx-2).toFixed(1)+" "+(ry+12).toFixed(1)),bc);
-    if(post&&ad&&ad!=="flat")s+=fAr(id,"M420 62L"+(ad==="down"?(lx+8).toFixed(1)+" "+(ly+8).toFixed(1):(rx-2).toFixed(1)+" "+(ry+8).toFixed(1)),ac)}
+    var evn=String(ns.ev[1]).replace(/^(November|December|October)\s+/i,"").slice(0,26),dd=tr?tr.dir:null;
+    function mini(cx,dir,head,sub1,sub2,known){
+      var a=dir==="down"?-15:(dir==="up"?15:0),rd=a*Math.PI/180,by=y0+62,hl=62,l1=cx-hl*Math.cos(rd),l2=by-hl*Math.sin(rd),r1=cx+hl*Math.cos(rd),r2=by+hl*Math.sin(rd),o="";
+      o+=fT(cx,y0+12,head,{s:12.5,w:800});
+      o+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="'+(cx-3)+'" y="'+by+'" width="6" height="84" fill="#8a5a2b"/><path d="M'+(cx-30)+' '+(by+84)+'h60v9h-60z" fill="#8a5a2b"/><circle cx="'+cx+'" cy="'+by+'" r="6" fill="#f2c94c"/><line x1="'+l1.toFixed(1)+'" y1="'+l2.toFixed(1)+'" x2="'+r1.toFixed(1)+'" y2="'+r2.toFixed(1)+'" stroke-width="5" stroke-linecap="round"/></g>';
+      o+='<g opacity="'+(!known||dir==="down"?1:.4)+'">'+pan(l1,l2,R,known?(dir==="down"?"▼":""):"?","SELL")+'</g><g opacity="'+(!known||dir==="up"?1:.4)+'">'+pan(r1,r2,G,known?(dir==="up"?"▲":""):"?","BUY")+'</g>';
+      o+=fT(cx,by+112,sub1,{s:11.5,w:800,c:known&&dir!=="flat"?dc[dir]:Y});
+      if(sub2)o+=fT(cx,by+127,sub2,{s:10.5,w:500,op:.75});
+      return o}
+    var odd=ns.pp.a?String(ns.pp.a).split(" (")[0].trim().slice(0,32):"";
+    s2+='<line x1="12" y1="'+(y0-8)+'" x2="468" y2="'+(y0-8)+'" stroke="currentColor" stroke-opacity=".2" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s2+=mini(120,dd,"Scale 1: the day before the news",tr?dn[tr.dir]:"no price yet",tr?("gold "+(tr.diff>=0?"up ":"down ")+money(tr.diff)+" so far"):"waits for your Yahoo relay",!!tr);
+    var d2=post?ad:null;
+    s2+=mini(360,d2,"Scale 2: "+evn,post?(ad?dn[ad]:"waiting for numbers"):"due in "+(ns.bd>3600000?Math.floor(ns.bd/3600000)+"h "+Math.floor((ns.bd%3600000)/60000)+"m":Math.ceil(ns.bd/60000)+"m"),post?(odd||""):"pans fill when the numbers are out",post&&!!ad);
+    var vt="";
+    if(post&&ad&&ad!=="flat"&&tr&&tr.dir!=="flat")vt=ad!==tr.dir?"The news flipped the day: "+(tr.dir==="down"?"SELL":"BUY")+" scale before, "+(ad==="up"?"BUY":"SELL")+" scale now.":"The news confirmed the day: the "+(ad==="up"?"BUY":"SELL")+" side holds on both scales.";
+    else if(!post)vt="Two scales: how the day has gone, then how the news tips it.";
+    if(vt)s2+=fT(240,y0+210,vt,{s:11.5,w:700,c:post&&ad&&tr&&ad!==tr.dir?O:"currentColor"});
+    H=y0+226}
 
   s+=fT(bx,288,"Neutral reads: "+c.neutral,{s:11,w:600,op:.8});
   s+=fT(bx,303,"Your composite",{s:12,w:600});
   s+=fT(bx,319,lean,{s:13,w:800,c:sc<=-2?R:(sc>=2?G:O)});
   s+=fT(bx,334,"Your own tally, not a forecast.",{s:10.5,w:500,op:.7});
-  return fWrap(fSvg(344,"Five readings add up: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish; composite "+lean,s),cart)}
+  return fWrap(fSvg(H,"Five readings add up: "+c.bear+" bearish, "+c.neutral+" neutral, "+c.bull+" bullish; composite "+lean+(ns?"; two scales for the news event":""),s+s2),cart)}
 var FIGS={bls:["How the jobs report adds up",figBls],fed:["The committee and the rate",figFed],tsy:["Yields and gold: the seesaw",figTsy],cftc:["Who is betting on gold",figCftc],wrap:["How the five readings add up to gold",figWrap]};
 function cotDecode(cart){
   var C=window.DATA&&DATA.cotgold;if(!C)return null;var M=window.DATA.mm||[];
