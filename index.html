@@ -1596,7 +1596,7 @@ try{setSave("Saved in this browser")}catch(e){}
     t.querySelector(".kv").textContent=txt;
     var dd=new Date(Date.parse(best[0]));var lt=dd.toLocaleString("en-AU",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Australia/Perth"});
     t.querySelector(".kd").textContent=best[1]+" ("+lt+" Perth)";
-    var ev=t.querySelector(".evo");if(ev){ev.textContent="";var pp=best[4]||{};function sh(s){return String(s).replace(/\s*\([^)]*\)\s*$/,"")}
+    var ev=t.querySelector(".evo");if(ev){ev.textContent="";var pp=Object.assign({},best[4]||{}),lo2=LIVEOUT[best[0]];if(!pp.a&&lo2){pp.a=lo2.a;pp.g=pp.g||lo2.g;pp.gn=pp.gn||lo2.gn};function sh(s){return String(s).replace(/\s*\([^)]*\)\s*$/,"")}
       if(bd<=0){var sp=document.createElement("span");if(pp.a){sp.className="act";sp.textContent="Outcome: "+pp.a}else{sp.className="wait";sp.textContent="Waiting for the numbers...";}ev.appendChild(sp)}
       if(bd<=0){var gb=document.createElement("div");gb.className="evg";
         var gd=pp.g,gl=gd==="down"?"\u25BC Gold leans DOWN":(gd==="up"?"\u25B2 Gold leans UP":(gd==="flat"?"\u25AC Gold: little changed":"Gold direction: waiting for the numbers"));
@@ -1629,9 +1629,25 @@ try{setSave("Saved in this browser")}catch(e){}
     else{var s=Math.ceil(bd/1000);tm2.textContent=two(Math.floor(s/60))+":"+two(s%60);lb2.textContent="until "+best[1]+": open live data"}
   }
   function inWin(){var n=Date.now();return EV.some(function(e){var d=Date.parse(e[0])-n;return d<=2*60*1000&&d>=-90*60*1000})}
+  var LIVEOUT={},lastB=0;
+  function tryBls(){
+    var n=Date.now();if(n-lastB<15000)return;
+    var ev=null;EV.forEach(function(e){var d=Date.parse(e[0])-n;if(/jobs report/i.test(e[1])&&(e[2]||"").toLowerCase()==="bls"&&d<=0&&d>=-90*60*1000)ev=e});
+    if(!ev||LIVEOUT[ev[0]]||(ev[4]&&ev[4].a))return;lastB=n;
+    var dt=new Date(Date.parse(ev[0])),per="M"+two(dt.getUTCMonth()+1),yr=String(dt.getUTCFullYear());
+    // report month is the month before the release date
+    var rm=dt.getUTCMonth()===0?12:dt.getUTCMonth(),ry=dt.getUTCMonth()===0?dt.getUTCFullYear()-1:dt.getUTCFullYear();per="M"+two(rm);yr=String(ry);
+    function get(id){return fetch("https://api.bls.gov/publicAPI/v1/timeseries/data/"+id).then(function(r){return r.json()}).then(function(j){return j.Results.series[0].data.map(function(x){return {y:x.year,p:x.period,v:parseFloat(x.value)}})})}
+    Promise.all([get("CES0000000001"),get("LNS14000000"),get("CES0500000003")]).then(function(r){
+      var pay=r[0],un=r[1],ah=r[2];if(!pay[0]||pay[0].p!==per||pay[0].y!==yr)return;
+      var chg=Math.round((pay[0].v-pay[1].v)*1000),u=un[0].v,pp=ah[0].v/ah[1].v*100-100;
+      var s="Payrolls "+(chg>=0?"+":"-")+Math.abs(chg).toLocaleString("en-US")+", unemployment "+u.toFixed(1)+"%, pay "+(pp>=0?"+":"")+pp.toFixed(1)+"% m/m";
+      var g="flat",gn="Close to the forecast, so little surprise for the dollar and gold.",ex=(ev[4]&&ev[4].e)||"",m=/(\d[\d,]*)\s*to\s*(\d[\d,]*)/.exec(ex);
+      if(m){var lo=+m[1].replace(/,/g,""),hi=+m[2].replace(/,/g,"");if(chg>hi*1.25){g="down";gn="Jobs beat the forecast: tends to lift the dollar and yields, which usually weighs on gold."}else if(chg<lo*0.75){g="up";gn="Jobs missed the forecast: tends to ease the dollar and yields, which usually supports gold."}}
+      LIVEOUT[ev[0]]={a:s+" (BLS, live)",g:g,gn:gn};fillTile()}).catch(function(){})}
   var lastPull=0;
   function pull(){if(!inWin()||Date.now()-lastPull<20000)return;lastPull=Date.now();var s=document.createElement("script");s.src="data.js?t="+Date.now();s.onload=function(){try{EV=(window.DATA&&DATA.cal)||EV;fillTile()}catch(e){}s.remove()};s.onerror=function(){s.remove()};document.head.appendChild(s)}
-  function both(){tick();fillTile();pull()}
+  function both(){tick();fillTile();pull();try{tryBls()}catch(e){}}
   both();setInterval(both,1000);
 })();
 </script>
