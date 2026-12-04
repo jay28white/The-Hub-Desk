@@ -743,6 +743,90 @@ function jobsView(cart){
   wrap.appendChild(h("div",{"class":"jvn",text:"Earlier months revised up: "+rv+". "+(J.note||"")}));
   return wrap}
 
+var FIGN=0,FINK="#2b2a33",FMON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fdl(iso){var d=new Date(iso+"T00:00:00Z");return d.getUTCDate()+" "+FMON[d.getUTCMonth()]}
+function fN(n){return Math.round(n).toLocaleString("en-US")}
+function fSg(n,d){return (n>=0?"+":"−")+Math.abs(n).toFixed(d==null?0:d)}
+function fMk(id,col){return '<marker id="'+id+col.slice(1)+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="'+col+'"/></marker>'}
+function fAr(id,d,col){return '<path class="fl" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" marker-end="url(#'+id+col.slice(1)+')"/>'}
+function fT(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||"middle")+'" font-size="'+(o.s||12)+'" font-weight="'+(o.w||700)+'" fill="'+(o.c||"currentColor")+'"'+(o.op?' fill-opacity="'+o.op+'"':"")+'>'+s+'</text>'}
+function fLab(x,y,t,v,subs,col){var r=fT(x,y,t,{s:12.5})+fT(x,y+19,v,{s:18,w:800,c:col});(subs||[]).forEach(function(s,i){r+=fT(x,y+34+i*13,s,{s:11,w:500,op:.7})});return r}
+function fWrap(svg,cart){var w=h("div",{"class":"rfy"+(cart?" cart":"")});w.innerHTML=svg;return w}
+function fSvg(hh,label,inner){return '<svg viewBox="0 0 480 '+hh+'" role="img" aria-label="'+label+'">'+inner+'</svg>'}
+function fIcon(k,cx,cy,col){var S=' stroke="'+FINK+'" stroke-width="2" stroke-linejoin="round"';
+  if(k==="health")return '<path d="M'+(cx-4)+' '+(cy-11)+'h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="'+col+'"'+S+'/>';
+  if(k==="truck")return '<rect x="'+(cx-15)+'" y="'+(cy-9)+'" width="18" height="15" fill="'+col+'"'+S+'/><path d="M'+(cx+3)+' '+(cy-5)+'h8l5 6v5h-13z" fill="#f4f1e8"'+S+'/><circle cx="'+(cx-8)+'" cy="'+(cy+8)+'" r="3.2" fill="'+FINK+'"/><circle cx="'+(cx+10)+'" cy="'+(cy+8)+'" r="3.2" fill="'+FINK+'"/>';
+  if(k==="factory")return '<rect x="'+(cx-14)+'" y="'+(cy-3)+'" width="28" height="15" fill="'+col+'"'+S+'/><rect x="'+(cx+5)+'" y="'+(cy-13)+'" width="7" height="11" fill="#9fb0bf"'+S+'/><path d="M'+(cx-14)+' '+(cy-3)+'l7-6v6l7-6v6l7-6v6" fill="none" stroke="'+FINK+'" stroke-width="2"/>';
+  return '<rect x="'+(cx-13)+'" y="'+(cy-6)+'" width="26" height="17" rx="3" fill="'+col+'"'+S+'/><path d="M'+(cx-5)+' '+(cy-6)+'v-4h10v4" fill="none" stroke="'+FINK+'" stroke-width="2"/>'}
+function figBls(cart){
+  var J=window.DATA&&DATA.jobs;if(!J)return null;var id="fb"+(++FIGN),G="#1d9e75",O="#d49a2a",B="#378add";
+  var s=fMk(id,G)+fMk(id,O);
+  [B,G,O].forEach(function(c,i){var x=32+i*30;s+='<g'+' stroke="'+FINK+'" stroke-width="2.5"><circle cx="'+x+'" cy="82" r="9" fill="#f1c27d"/><rect x="'+(x-10)+'" y="93" width="20" height="30" rx="8" fill="'+c+'"/></g>'});
+  s+=fAr(id,"M112 104C132 104 150 106 168 108",G);
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="172" y="56" width="130" height="124" rx="6" fill="#9fb0bf"/>';
+  for(var r=0;r<3;r++)for(var c2=0;c2<4;c2++)s+='<rect x="'+(184+c2*28)+'" y="'+(68+r*28)+'" width="20" height="16" fill="#f4f1e8"/>';
+  s+='<rect x="224" y="148" width="26" height="32" fill="#46535f"/></g>'+fT(237,198,"US employers",{s:12});
+  s+=fAr(id,"M308 112C324 112 336 112 350 112",O);
+  s+='<circle cx="396" cy="100" r="30" fill="#f2c94c" stroke="'+FINK+'" stroke-width="2.5"/><circle cx="396" cy="100" r="22" fill="none" stroke="'+FINK+'" stroke-width="1.5" opacity=".5"/>'+fT(396,111,"$",{s:30,w:800,c:FINK});
+  s+=fLab(72,146,"Jobs added","+"+fN(J.payrolls),[J.month+" payrolls"],G);
+  s+=fLab(396,146,"Pay per hour","$"+J.ahe.toFixed(2),["+"+Math.round(J.ahe_chg*100)+"¢ (+"+J.ahe_pct+"%) in the month","+"+J.ahe_yoy+"% over 12 months"],O);
+  s+='<rect x="162" y="208" width="150" height="24" rx="12" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".4"/>'+fT(237,225,"Unemployment "+J.unemp+"%",{s:12.5});
+  s+=fT(240,262,"Where the hiring was (jobs added)",{s:12});
+  var mx=Math.max.apply(null,J.ind.map(function(x){return x[1]})),cols=[B,G,O,"#7f6fd6"];
+  function sn(n){return n.replace(/professional and business services/i,"Prof. &amp; business").replace(/transportation and warehousing/i,"Transport &amp; storage").replace(/health care( and social assistance)?/i,"Health care").replace(/manufacturing/i,"Manufacturing")}
+  J.ind.slice(0,4).forEach(function(x,i){var cx=60+i*120,k=/health/i.test(x[0])?"health":(/transport|ware/i.test(x[0])?"truck":(/manuf/i.test(x[0])?"factory":"brief"));
+    s+=fIcon(k,cx,284,cols[i])+fT(cx,310,sn(x[0]),{s:11})+fT(cx,325,"+"+fN(x[1]),{s:13,w:800,c:cols[i]})+'<rect x="'+(cx-45)+'" y="332" width="90" height="5" rx="2.5" fill="currentColor" fill-opacity=".14"/><rect x="'+(cx-45)+'" y="332" width="'+Math.max(5,Math.round(90*x[1]/mx))+'" height="5" rx="2.5" fill="'+cols[i]+'"/>'});
+  return fWrap(fSvg(345,"Jobs report: "+fN(J.payrolls)+" jobs added, pay $"+J.ahe.toFixed(2)+" an hour, unemployment "+J.unemp+"%",s),cart)}
+function figFed(cart){
+  var F=window.DATA&&DATA.fedvote;if(!F)return null;var id="ff"+(++FIGN),O="#d49a2a",B="#378add",R="#d6453d",H="#7f8ea0";
+  var s=fMk(id,O),n=F.hold+F.hike,x0=240-(n-1)*16;
+  s+=fT(240,22,"Vote on "+F.meeting+": "+F.hold+" held, "+F.hike+" wanted a hike",{s:13});
+  for(var i=0;i<n;i++){var x=x0+i*32,c=i<F.hold?H:R;s+='<g stroke="'+FINK+'" stroke-width="2.2"><circle cx="'+x+'" cy="46" r="10" fill="#f1c27d"/><rect x="'+(x-10)+'" y="58" width="20" height="24" rx="8" fill="'+c+'"/></g>'}
+  s+=fT(240,102,"Gray = held the rate. Red = dissented for a hike ("+F.dissent+")",{s:11,w:500,op:.75});
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><path d="M28 168L98 134L168 168Z" fill="#c3cfda"/>';
+  for(var k=0;k<4;k++)s+='<rect x="'+(40+k*30)+'" y="170" width="16" height="44" fill="#e3e9ee"/>';
+  s+='<rect x="28" y="214" width="140" height="12" fill="#9fb0bf"/></g>'+fLab(98,246,"Fed funds rate",F.range[0].toFixed(2)+"% to "+F.range[1].toFixed(2)+"%",[F.held?"held on "+F.meeting:"changed on "+F.meeting],B);
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><rect x="332" y="136" width="116" height="88" rx="8" fill="#f4f1e8"/><path d="M332 144a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8v14H332z" fill="'+R+'"/></g>'+fT(390,153,F.next.split(" ")[1].toUpperCase(),{s:12,w:800,c:"#fff"})+fT(390,208,F.next.split(" ")[0],{s:36,w:800,c:FINK});
+  s+=fLab(390,246,"Next meeting",F.nextnote,[F.nextsub],O);
+  s+=fAr(id,"M176 180C220 160 268 160 322 178",O)+fT(250,150,"next move?",{s:11,w:600,op:.8});
+  s+='<line x1="70" y1="318" x2="410" y2="318" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>';
+  F.tl.forEach(function(t,i){var x=[70,240,410][i];s+='<circle cx="'+x+'" cy="318" r="7" fill="'+(i===F.tl.length-1?O:B)+'" stroke="'+FINK+'" stroke-width="2"/>'+fT(x,340,t[0]+": "+t[1],{s:11})+fT(x,354,t[2],{s:11,w:500,op:.75})});
+  return fWrap(fSvg(362,"Fed: "+F.hold+" to "+F.hike+" vote, rate "+F.range[0]+" to "+F.range[1]+" percent",s),cart)}
+function figTsy(cart){
+  var S=window.DATA&&DATA.series;if(!S)return null;var id="ft"+(++FIGN),O="#d49a2a",B="#378add";
+  var pts=[];S.dates.forEach(function(d,i){if(S.y10[i]!=null)pts.push([d,S.y10[i]])});if(pts.length<2)return null;
+  var a=pts[pts.length-1],p=pts[pts.length-2],ch=Math.round((a[1]-p[1])*100),rl=null;
+  S.dates.forEach(function(d,i){if(S.real10&&S.real10[i]!=null)rl=[d,S.real10[i]]});
+  var up=ch>=0,ang=up?10:-10,rad=ang*Math.PI/180,lx=240-90*Math.cos(rad),ly=140-90*Math.sin(rad),rx=240+90*Math.cos(rad),ry=140+90*Math.sin(rad);
+  var s=fMk(id,O);
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><path d="M16 70L76 36L136 70Z" fill="#c3cfda"/>';
+  for(var k=0;k<4;k++)s+='<rect x="'+(26+k*26)+'" y="72" width="14" height="48" fill="#e3e9ee"/>';
+  s+='<rect x="16" y="120" width="120" height="12" fill="#9fb0bf"/></g>'+fLab(76,152,"10-year yield",a[1].toFixed(2)+"%",[fSg(ch)+"bp since "+fdl(p[0]),"(on "+fdl(a[0])+")"],O);
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><path d="M222 172L240 142L258 172Z" fill="#9fb0bf"/><g transform="rotate('+ang+' 240 140)"><rect x="150" y="134" width="180" height="9" rx="4.5" fill="#8a5a2b"/></g></g>';
+  s+='<circle cx="'+lx.toFixed(1)+'" cy="'+(ly-16).toFixed(1)+'" r="15" fill="'+O+'" stroke="'+FINK+'" stroke-width="2.5"/><path d="M'+lx.toFixed(1)+' '+(ly-9+(up?0:-14)).toFixed(1)+'v-14m-6 '+(up?"6":"-6")+'l6 '+(up?"-6":"6")+'l6 '+(up?"6":"-6")+'" fill="none" stroke="'+FINK+'" stroke-width="2.5" stroke-linecap="round" transform="translate(0 '+(up?0:14)+')"/>'+fT(lx.toFixed(1),(ly-38).toFixed(1),"Yields",{s:12});
+  s+='<g stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"><path d="M'+(rx-20).toFixed(1)+' '+(ry-2).toFixed(1)+'l4-16h32l4 16z" fill="#f2c94c"/></g>'+fT(rx.toFixed(1),(ry+16).toFixed(1),"Gold",{s:12});
+  s+=fT(240,200,up?"Rising yields usually weigh on gold":"Falling yields usually support gold",{s:12});
+  s+=rl?fLab(410,100,"10-yr real yield",rl[1].toFixed(2)+"%",["on "+fdl(rl[0]),"(after inflation)"],B):"";
+  var n=Math.min(10,pts.length),sl=pts.slice(-n),lo=Math.min.apply(null,sl.map(function(x){return x[1]})),hi=Math.max.apply(null,sl.map(function(x){return x[1]}));
+  s+=fT(240,226,"10-year yield, last "+n+" readings",{s:12});
+  var bw=(440-(n-1)*10)/n;
+  sl.forEach(function(x,i){var hgt=14+64*(x[1]-lo)/((hi-lo)||1),bx=20+i*(bw+10),last=i===n-1;s+='<rect x="'+bx.toFixed(1)+'" y="'+(312-hgt).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="3" fill="'+O+'" opacity="'+(last?1:.5)+'"/>';if(last||i===0)s+=fT((bx+bw/2).toFixed(1),(306-hgt).toFixed(1),x[1].toFixed(2)+"%",{s:11,w:700});if(last||i===0)s+=fT((bx+bw/2).toFixed(1),328,fdl(x[0]),{s:10,w:500,op:.7})});
+  return fWrap(fSvg(336,"10-year Treasury yield "+a[1].toFixed(2)+" percent",s),cart)}
+function figCftc(cart){
+  var M=window.DATA&&DATA.mm;if(!M||M.length<2)return null;var id="fc"+(++FIGN),G="#1d9e75",R="#d6453d",O="#d49a2a",m=M[0],pm=M[1],ch=m[1]-pm[1],s="";
+  s+=fT(20,22,"Managed money in gold futures, "+fdl(m[0]),{a:"start",s:13});
+  var W=300;
+  s+=fT(20,52,"Long (bullish bets)",{a:"start",s:11.5,w:600})+'<rect x="20" y="58" width="'+W+'" height="22" rx="5" fill="'+G+'" stroke="'+FINK+'" stroke-width="2"/>'+fT(28,74,fN(m[2]),{a:"start",s:13,w:800,c:"#fff"});
+  s+=fT(20,102,"Short (bearish bets)",{a:"start",s:11.5,w:600})+'<rect x="20" y="108" width="'+Math.max(6,Math.round(W*m[3]/m[2]))+'" height="22" rx="5" fill="'+R+'" stroke="'+FINK+'" stroke-width="2"/>'+fT(28+Math.round(W*m[3]/m[2]),124,fN(m[3]),{a:"start",s:13,w:800,c:R});
+  s+=fT(20,152,"Net long = long minus short",{a:"start",s:11.5,w:600})+'<rect x="20" y="158" width="'+Math.round(W*m[1]/m[2])+'" height="22" rx="5" fill="#f2c94c" stroke="'+FINK+'" stroke-width="2"/>'+fT(28,174,fN(m[1]),{a:"start",s:13,w:800,c:FINK});
+  for(var i=0;i<4;i++){var w=84-i*0,y=150-i*26,x=370+(i%2)*6;s+='<path d="M'+x+' '+(y+22)+'l8-20h64l8 20z" fill="#f2c94c" stroke="'+FINK+'" stroke-width="2.5" stroke-linejoin="round"/>'}
+  s+=fT(418,64,"Gold",{s:12})+fLab(418,196,"vs prior week",(ch>=0?"+":"\u2212")+fN(Math.abs(ch)),["net long, from "+fN(pm[1])],ch>=0?G:R).replace('y="215"','y="213"');
+  var n=Math.min(8,M.length),sl=M.slice(0,n).reverse(),lo=Math.min.apply(null,sl.map(function(x){return x[1]})),hi=Math.max.apply(null,sl.map(function(x){return x[1]}));
+  s+=fT(240,240,"Net long, last "+n+" weeks (latest highlighted)",{s:12});
+  var bw=(440-(n-1)*12)/n;
+  sl.forEach(function(x,i){var hgt=16+44*(x[1]-lo)/((hi-lo)||1),bx=20+i*(bw+12),last=i===n-1;s+='<rect x="'+bx.toFixed(1)+'" y="'+(318-hgt).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="3" fill="#f2c94c" stroke="'+FINK+'" stroke-width="'+(last?2.5:1)+'" opacity="'+(last?1:.55)+'"/>'+fT((bx+bw/2).toFixed(1),(312-hgt).toFixed(1),Math.round(x[1]/1000)+"k",{s:10.5,w:last?800:500})+fT((bx+bw/2).toFixed(1),334,fdl(x[0]),{s:10,w:500,op:.7})});
+  return fWrap(fSvg(342,"Gold managed money net long "+fN(m[1]),s),cart)}
+var FIGS={bls:["How the jobs report adds up",figBls],fed:["The committee and the rate",figFed],tsy:["Yields and gold: the seesaw",figTsy],cftc:["Who is betting on gold",figCftc]};
 var EIAN=0;
 function eiaRefinery(cart){
   var E=window.DATA&&DATA.eia;if(!E)return null;
@@ -1053,8 +1137,9 @@ function cartoonReport(S,ss){
   else body.push(h("div",{"class":"cbub",text:"Nothing obvious left out. Check the numbers themselves."}));
   grid.appendChild(cPanel("4","How your read went",body));
   if(S.id==="eia"){[["5","Refineries, imports and demand","a"],["6","Stocks: what changed and the 6-week track","b"]].forEach(function(q){var ew=eiaView(true,q[2]);if(ew){var pn=cPanel(q[0],q[1],q[2]==="a"?[eiaRefinery(true),ew]:[ew]);pn.className+=" wide";grid.appendChild(pn)}})}
-  if(S.id==="fed"&&o.sections){var pn7=cPanel("5","Inside the minutes: the 7 sections",[secView(S,true)]);pn7.className+=" wide";grid.appendChild(pn7)}
-  if(S.id==="bls"){var jw=jobsView(true);if(jw){var pn=cPanel("5","Jobs, pay and where the hiring was",[jw]);pn.className+=" wide";grid.appendChild(pn)}}
+  if(FIGS[S.id]&&S.id!=="bls"){var cf=FIGS[S.id][1](true);if(cf){var pf=cPanel("5",FIGS[S.id][0],[cf]);pf.className+=" wide";grid.appendChild(pf)}}
+  if(S.id==="fed"&&o.sections){var pn7=cPanel("6","Inside the minutes: the 7 sections",[secView(S,true)]);pn7.className+=" wide";grid.appendChild(pn7)}
+  if(S.id==="bls"){var jw=jobsView(true);if(jw){var pn=cPanel("5","Jobs, pay and where the hiring was",[figBls(true)||h("span"),jw]);pn.className+=" wide";grid.appendChild(pn)}}
   wrap.appendChild(grid);
   wrap.appendChild(h("p",{"class":"cnote",text:"Drawn automatically from this item's site summary and your score, so it changes with each daily refresh."}));
   return wrap}
@@ -1067,6 +1152,7 @@ function revealPanel(S,ss){
   box.appendChild(h("h3",{text:"How it usually moves the dollar and gold"}));
   var t=h("table");o.table.forEach(function(r,ri){var tr=h("tr");r.forEach(function(c){tr.appendChild(h(ri===0?"th":"td",{text:c}))});t.appendChild(tr)});
   box.appendChild(h("div",{"class":"tbl"},[t]));
+  if(FIGS[S.id]){var ff=FIGS[S.id][1](false);if(ff){box.appendChild(h("h3",{text:FIGS[S.id][0]}));box.appendChild(ff)}}
   if(S.id==="eia"){var rfg=eiaRefinery(false);if(rfg){box.appendChild(h("h3",{text:"Where the oil goes: US refineries this week"}));box.appendChild(rfg)}}
 
   var fbOut=h("div");box.appendChild(fbOut);
