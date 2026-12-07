@@ -279,12 +279,13 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <body>
 <header class="bar"><div class="bar-in"><button id="refreshbtn" class="rfbtn" title="Reload the page and fetch the latest data file">&#8635; Refresh daily</button><div class="ttl"><div class="brand">The Hub <span>Desk</span></div><div class="btag">This is where you start every morning</div></div>
 <div class="clocks" id="clocks"><div class="ck"><span class="ckl">PERTH</span><b id="ck-per">--:--:--</b><span class="ckd" id="ckd-per"></span></div><div class="ck"><span class="ckl">NEW YORK</span><b id="ck-ny">--:--:--</b><span class="ckd" id="ckd-ny"></span></div></div>
-<nav><a href="#kpis">Overview</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div><div id="livebar" class="livebar" hidden></div></header>
+<nav><a href="#kpis">Overview</a><a href="#guide">7 papers (guide)</a><a href="#routine">Routine - The daily read, tell me your feed</a><a href="#feed">Critical websites</a><a href="#calendar">Calendar</a><a href="#live">Live charts</a><a href="#charts">Market charts</a><a href="#archive">Archives</a><a href="#journal">Journal</a></nav></div><div id="livebar" class="livebar" hidden></div></header>
 <div class="wrap">
 <div class="chips"><span class="chip" id="c-scan"></span><span class="chip" id="c-reg" hidden></span><span class="chip" id="c-date" hidden></span><span class="chip" id="c-save" hidden>Saving on this device</span></div>
 <div id="stale"></div>
 <div id="yday"></div>
 <div class="kpis" id="kpis"></div>
+<div id="guide"></div>
 <h2 id="pathway">The daily reading pathway</h2>
 <svg class="flow" id="flow" viewBox="0 0 640 770" role="img" aria-label="Flow of the five sites to the dollar and gold, with your progress"></svg>
 <p class="note" style="text-align:center;margin-top:14px">Grey = locked, outlined = ready to read, green = done. Click a box to jump to it.</p><div id="newsflag" class="newsflag"></div><div id="chgbk" class="chgbk"></div>
@@ -1759,5 +1760,6 @@ try{setSave("Saved in this browser")}catch(e){}
   both();setInterval(both,1000);
 })();
 </script>
+<script src="guide.js"></script>
 </body>
 </html>
