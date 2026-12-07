@@ -298,7 +298,7 @@ ul.miss{margin:6px 0 0 18px;padding:0}ul.miss li{margin:6px 0}
 <div>
 <h2 id="feed">Critical websites <span class="stamp" id="st-feed"></span></h2>
 <div class="card" id="feedwrap">
-<div class="note" style="margin:0 0 8px">The five sites that feed the dollar and gold. A green border means you have finished that read today.</div>
+<div class="note" style="margin:0 0 8px">The five sites that feed the dollar and gold, plus two extra reads from the 7-papers guide (the settle and bank filings). A green border means you have finished that read today.</div>
 <div class="feedgrid" id="feedgrid"></div>
 <h3 style="margin:16px 0 4px">Critical feedback: help this desk evolve</h3>
 <div class="note">Be harsh. What did you ignore, what was missing or wrong, what slowed you down, what would you want next? Entries are saved in this browser. Copy them and paste into a chat with Claude to have the desk changed.</div>
@@ -1085,17 +1085,17 @@ function verdictBlock(S,ss){
   wrap.appendChild(h("div",{"class":"row",style:"margin-top:8px"},[rb,h("span",{"class":"note",text:"This compares the topics in your take with the site's summary. It checks coverage, not whether your view is right."})]));
   return wrap}
 
-var FEEDS=[["bls","www.bls.gov","https://www.bls.gov","Jobs and inflation: CPI, payrolls, PPI"],["fed","www.federalreserve.gov","https://www.federalreserve.gov","Decisions, minutes and the room discussion"],["tsy","www.treasurydirect.gov","https://www.treasurydirect.gov","Auctions and the price of money (yields)"],["cftc","www.cftc.gov","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm","Commitments of Traders (Disaggregated reports): how crowded gold is"],["eia","www.eia.gov","https://www.eia.gov","Oil inventories: the inflation channel"]];
+var FEEDS=[["bls","www.bls.gov","https://www.bls.gov","Jobs and inflation: CPI, payrolls, PPI"],["fed","www.federalreserve.gov","https://www.federalreserve.gov","Decisions, minutes and the room discussion"],["tsy","www.treasurydirect.gov","https://www.treasurydirect.gov","Auctions and the price of money (yields)"],["cftc","www.cftc.gov","https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm","Commitments of Traders (Disaggregated reports): how crowded gold is"],["eia","www.eia.gov","https://www.eia.gov","Oil inventories: the inflation channel"],["cme","www.cmegroup.com","https://www.cmegroup.com/markets/metals/precious/gold.settlements.html","Gold's official settle: the price money is graded on (guide chapter 6)"],["sec","www.sec.gov (EDGAR)","https://www.sec.gov/edgar/search/","Big-bank filings before the open, four times a year (guide chapter 7)"]];
 function fbGet(){try{return JSON.parse(localStorage.getItem("ghub:fb")||"[]")}catch(e){return[]}}
 function renderFeed(){
   var g=document.getElementById("feedgrid");if(!g)return;g.textContent="";
-  FEEDS.forEach(function(f){var i=-1;SESSIONS.forEach(function(S,k){if(S.id===f[0])i=k});var st=i>=0?statusOf(i):"locked";var done=st==="done";
+  FEEDS.forEach(function(f){var i=-1;SESSIONS.forEach(function(S,k){if(S.id===f[0])i=k});var extra=(f[0]==="cme"||f[0]==="sec");var st=extra?"extra":(i>=0?statusOf(i):"locked");var done=st==="done";
     var t=h("div",{"class":"ftile"+(done?" done":"")});
     t.appendChild(h("a",{"class":"site",href:f[2],target:"_blank",rel:"noopener",text:f[1]}));
     t.appendChild(h("div",{"class":"fr",text:f[3]}));
     var src=SRCMAP[f[0]],rows=src?BOARD.filter(function(b){return b.src===src}).slice(0,2):[];
     rows.forEach(function(b){t.appendChild(h("div",{"class":"note",text:b.m+": "+fmt(b.v,b.u)+" ("+b.vd+")"}))});
-    t.appendChild(h("span",{"class":"badge "+(done?"done":(st==="ready"?"ready":"locked")),text:done?"read today":(st==="ready"?"ready to read":"locked until earlier reads")}));
+    t.appendChild(h("span",{"class":"badge "+(done?"done":(st==="ready"?"ready":"locked")),text:extra?"extra read (optional)":(done?"read today":(st==="ready"?"ready to read":"locked until earlier reads"))}));
     g.appendChild(t)});
   var L=fbGet(),box=document.getElementById("fblist");if(!box)return;box.textContent="";
   L.slice().reverse().forEach(function(e,ri){var idx=L.length-1-ri;var d=h("div",{"class":"fbe"},[h("small",{text:e.d}),document.createTextNode(e.t)]);var x=h("button",{text:"Delete",style:"margin-top:4px;font-size:12px"});x.onclick=function(){var a=fbGet();a.splice(idx,1);try{localStorage.setItem("ghub:fb",JSON.stringify(a))}catch(er){}renderFeed()};d.appendChild(x);box.appendChild(d)});
