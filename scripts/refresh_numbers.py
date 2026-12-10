@@ -106,5 +106,7 @@ def main():
         D["snap"]["autoISO"] = now.isoformat() + "Z"
         open(path, "w").write(head + json.dumps(D, separators=(",", ":"), ensure_ascii=False) + ";\n" + rest)
     print("\n".join(log) or "nothing to do")
+    if any("failed" in l for l in log):
+        sys.exit(1)  # make a broken source visible as a red cross
 
 main()
