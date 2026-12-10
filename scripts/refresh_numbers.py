@@ -3,9 +3,15 @@
 Any source that fails is skipped and the old values stay. Only data.js is changed."""
 import json, sys, urllib.request, urllib.parse, datetime
 
-def get(url):
-    r = urllib.request.Request(url, headers={"User-Agent": "hub-desk-refresh"})
-    return urllib.request.urlopen(r, timeout=30).read().decode()
+def get(url, tries=2, timeout=20):
+    last = None
+    for _ in range(tries):
+        try:
+            r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (hub-desk-refresh)"})
+            return urllib.request.urlopen(r, timeout=timeout).read().decode()
+        except Exception as e:
+            last = e
+    raise last
 
 def fred(sid, start):
     out = {}
@@ -13,6 +19,24 @@ def fred(sid, start):
         p = line.split(",")
         if len(p) == 2 and p[1].strip() not in ("", "."):
             out[p[0]] = float(p[1])
+    return out
+
+def treasury(kind, year):
+    """US Treasury daily CSV. kind: daily_treasury_yield_curve or daily_treasury_real_yield_curve. Returns {iso: 10yr}."""
+    import csv, io
+    url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/%d/all"
+           "?type=%s&field_tdr_date_value=%d&page&_format=csv" % (year, kind, year))
+    rows = list(csv.reader(io.StringIO(get(url))))
+    hdr = [h.strip().upper() for h in rows[0]]
+    col = hdr.index("10 YR")
+    out = {}
+    for r in rows[1:]:
+        try:
+            m, d, y = r[0].split("/")
+            if r[col].strip():
+                out["%s-%s-%s" % (y, m, d)] = float(r[col])
+        except Exception:
+            pass
     return out
 
 def load(path):
@@ -32,7 +56,14 @@ def update_series(D, log):
         try:
             data[key] = fred(sid, start)
         except Exception as e:
-            log.append("FRED %s failed: %s" % (sid, e))
+            log.append("FRED %s unavailable (%s)" % (sid, e))
+            if key in ("y10", "real10"):
+                try:
+                    yr = datetime.date.today().year
+                    data[key] = treasury("daily_treasury_yield_curve" if key == "y10" else "daily_treasury_real_yield_curve", yr)
+                    log.append("used US Treasury file for %s" % key)
+                except Exception as e2:
+                    log.append("Treasury %s failed: %s" % (key, e2))
     if "y10" not in data:
         return False
     sn = D["snap"]
