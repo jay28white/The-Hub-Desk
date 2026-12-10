@@ -1,0 +1,23 @@
+name: Refresh numbers
+on:
+  schedule:
+    - cron: "30 22 * * *"   # 6:30 am Perth
+    - cron: "30 8 * * 1-5"  # 4:30 pm Perth, weekdays (catches the US close)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update numbers in data.js
+        run: python3 scripts/refresh_numbers.py data.js
+      - name: Check the file still loads
+        run: node --check data.js
+      - name: Commit if changed
+        run: |
+          git config user.name "hub-desk-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.js
+          git diff --cached --quiet || (git commit -m "Auto refresh of numbers (FRED, CFTC)" && git push)
